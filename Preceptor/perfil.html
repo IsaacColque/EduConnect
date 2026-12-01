@@ -11,8 +11,8 @@
 </head>
 <body>
     <div class="dashboard-container">
-        
-        <!-- SIDEBAR INTEGRADO DIRECTAMENTE -->
+
+        <!-- SIDEBAR -->
         <aside class="sidebar" id="sidebar">
             <div class="logo-container">
                 <img src="../imagenes/Estilos3/LogoEduConnect.jpeg" class="logo" alt="Logo de EduConnect">
@@ -31,7 +31,6 @@
                         <span>Asistencia</span>
                     </a>
                 </li>
-                
                 <li>
                     <a href="../Preceptor/avisos.html">
                         <i class="fa-regular fa-bell"></i>
@@ -126,64 +125,70 @@
                             </div>
                         </div>
 
-                        <!-- Vista de solo lectura -->
-                        <dl class="details-grid" id="perfil-lectura">
-                            <div class="detail-item">
-                                <dt class="detail-label">Nombre completo</dt>
-                                <dd class="detail-value" id="detail-nombre">-</dd>
-                            </div>
-                            <div class="detail-item">
-                                <dt class="detail-label">Correo electrónico</dt>
-                                <dd class="detail-value" id="detail-correo">-</dd>
-                            </div>
-                            <div class="detail-item">
-                                <dt class="detail-label">Teléfono</dt>
-                                <dd class="detail-value pending-value" id="detail-telefono">No registrado</dd>
-                            </div>
-                            <div class="detail-item">
-                                <dt class="detail-label">Fecha de nacimiento</dt>
-                                <dd class="detail-value pending-value" id="detail-nacimiento">No registrada</dd>
-                            </div>
-                            <!-- Campo específico del rol (ej: Curso/División para estudiante o Área/Cargo para docente/preceptor) -->
-                            <div class="detail-item" id="detail-rol-extra" style="display: none;">
-                                <dt class="detail-label" id="detail-rol-extra-label">Detalle del rol</dt>
-                                <dd class="detail-value" id="detail-rol-extra-value">-</dd>
-                            </div>
-                        </dl>
-
-                        <!-- Formulario de edición en base de datos -->
-                        <form id="form-editar-perfil" style="display: none; margin-top: 16px;">
+                        <form id="form-perfil-editable">
                             <div class="details-grid">
+                                <!-- Nombre -->
                                 <div class="detail-item">
-                                    <label class="detail-label" for="input-nombre">Nombre completo</label>
-                                    <input type="text" id="input-nombre" required style="width: 100%; padding: 8px; margin-top: 6px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                                        <label class="detail-label" for="input-nombre">Nombre</label>
+                                        <button type="button" class="btn-editar-campo" data-target="input-nombre"
+                                            style="padding: 4px 10px; border-radius: 6px; border: none; background: #1d4ed8; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;">
+                                            <i class="fa-solid fa-pen"></i> Editar
+                                        </button>
+                                    </div>
+                                    <input type="text" id="input-nombre" disabled required
+                                        style="width: 100%; padding: 8px; margin-top: 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; color: #0f172a;">
                                 </div>
+
+                                <!-- Apellido -->
                                 <div class="detail-item">
-                                    <label class="detail-label" for="input-correo">Correo electrónico</label>
-                                    <input type="email" id="input-correo" required style="width: 100%; padding: 8px; margin-top: 6px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                                        <label class="detail-label" for="input-apellido">Apellido</label>
+                                        <button type="button" class="btn-editar-campo" data-target="input-apellido"
+                                            style="padding: 4px 10px; border-radius: 6px; border: none; background: #1d4ed8; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;">
+                                            <i class="fa-solid fa-pen"></i> Editar
+                                        </button>
+                                    </div>
+                                    <input type="text" id="input-apellido" disabled required
+                                        style="width: 100%; padding: 8px; margin-top: 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; color: #0f172a;">
                                 </div>
+
+                                <!-- Correo electrónico -->
                                 <div class="detail-item">
-                                    <label class="detail-label" for="input-telefono">Teléfono</label>
-                                    <input type="text" id="input-telefono" placeholder="+54 3825 ..." style="width: 100%; padding: 8px; margin-top: 6px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                                        <label class="detail-label" for="input-correo">Correo electrónico</label>
+                                        <button type="button" class="btn-editar-campo" data-target="input-correo"
+                                            style="padding: 4px 10px; border-radius: 6px; border: none; background: #1d4ed8; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;">
+                                            <i class="fa-solid fa-pen"></i> Editar
+                                        </button>
+                                    </div>
+                                    <input type="email" id="input-correo" disabled required
+                                        style="width: 100%; padding: 8px; margin-top: 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; color: #0f172a;">
                                 </div>
+
+                                <!-- Rol -->
                                 <div class="detail-item">
-                                    <label class="detail-label" for="input-nacimiento">Fecha de nacimiento</label>
-                                    <input type="date" id="input-nacimiento" style="width: 100%; padding: 8px; margin-top: 6px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                                    <span class="detail-label">Rol</span>
+                                    <dd class="detail-value" id="detail-rol" style="margin-top: 8px;">-</dd>
                                 </div>
-                                <!-- Campo extra editable según rol -->
-                                <div class="detail-item" id="edit-rol-extra" style="display: none;">
-                                    <label class="detail-label" id="input-rol-extra-label" for="input-rol-extra">Detalle del rol</label>
-                                    <input type="text" id="input-rol-extra" style="width: 100%; padding: 8px; margin-top: 6px; border: 1px solid #cbd5e1; border-radius: 6px;">
+
+                                <!-- Fecha de registro -->
+                                <div class="detail-item">
+                                    <span class="detail-label">Fecha de registro</span>
+                                    <dd class="detail-value" id="detail-registro" style="margin-top: 8px;">-</dd>
                                 </div>
                             </div>
 
                             <p id="perfil-mensaje" style="margin-top: 12px; font-weight: 500;"></p>
 
-                            <div style="display: flex; gap: 10px; margin-top: 14px;">
-                                <button type="submit" style="padding: 8px 16px; border-radius: 8px; border: none; background: #16a34a; color: #fff; cursor: pointer; font-weight: 600;">
-                                    Guardar en base de datos
+                            <!-- Aparece al presionar Editar -->
+                            <div id="acciones-guardar-perfil" style="display: none; gap: 10px; margin-top: 14px;">
+                                <button type="submit" id="btn-guardar-cambios"
+                                    style="padding: 9px 18px; border-radius: 8px; border: none; background: #16a34a; color: #fff; cursor: pointer; font-weight: 600;">
+                                    Guardar cambios
                                 </button>
-                                <button type="button" id="btn-cancelar-edicion" style="padding: 8px 16px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer; font-weight: 600;">
+                                <button type="button" id="btn-cancelar-edicion"
+                                    style="padding: 9px 16px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer; font-weight: 600;">
                                     Cancelar
                                 </button>
                             </div>
@@ -191,18 +196,17 @@
                     </section>
 
                     <footer class="profile-footer">
-                        EduConnect · Perfil del estudiante
+                        EduConnect · Perfil del usuario
                     </footer>
                 </div>
             </main>
         </div>
     </div>
 
-    <script  src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../../supabase.js"></script>
 
-    <!-- SCRIPT DEL BOTÓN HAMBURGUESA -->
+    <!-- Script del Boton Hamburguesa -->
     <script>
         const menuBtn = document.getElementById('menu-btn');
         const sidebar = document.getElementById('sidebar');
@@ -213,25 +217,25 @@
             });
         }
     </script>
-    <!-- SCRIPT DE PERFIL EN NAVBAR -->
+
+    <!-- Script de perfil en Navbar -->
     <script>
-      document.addEventListener("DOMContentLoaded", () => {
-      const nameSpan = document.getElementById('user-name');
-      const roleSpan = document.getElementById('user-role');
+        document.addEventListener("DOMContentLoaded", () => {
+            const nameSpan = document.getElementById('user-name');
+            const roleSpan = document.getElementById('user-role');
 
-      const nombreLocal = localStorage.getItem('usuarioNombre');
-      const rolLocal = localStorage.getItem('usuarioRol');
+            const nombreLocal = localStorage.getItem('usuarioNombre');
+            const rolLocal = localStorage.getItem('usuarioRol');
 
-      if (nombreLocal && rolLocal) {
-      if (nameSpan) nameSpan.textContent = `${nombreLocal}`;
-      if (roleSpan) roleSpan.textContent = rolLocal;
-      } else {
-      window.location.href = '../iniciar_sesion.html';
-      }
-      });
+            if (nombreLocal && rolLocal) {
+                if (nameSpan) nameSpan.textContent = `${nombreLocal}`;
+                if (roleSpan) roleSpan.textContent = rolLocal;
+            } else {
+                window.location.href = '../../iniciar_sesion.html';
+            }
+        });
     </script>
 
-    <script src="../Preceptor/js/perfil.js"></script>
-
+    <script src="js/perfil.js"></script>
 </body>
 </html>
