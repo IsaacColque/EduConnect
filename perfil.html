@@ -89,8 +89,8 @@
                 <div class="navbar-right">
                     <div class="user-profile-top">
                         <div class="user-info-text">
-                            <span class="user-name">¡Hola, Isaac Colque!</span>
-                            <span class="user-role">Estudiante</span>
+                            <span class="user-name" id="user-name">Cargando...</span>
+                            <span class="user-role" id="user-role">...</span>
                         </div>
                         <div class="avatar-container" aria-hidden="true">
                             <i class="fa-solid fa-circle-user"></i>
@@ -183,7 +183,70 @@
         </div>
     </div>
 
-    <!-- SCRIPT DEL BOTÓN HAMBURGUESA -->
+    <!-- SCRIPTS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+    // CONEXIÓN CON SUPABASE
+    const SUPABASE_URL = 'https://fudtngwtdvziowrbamyp.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_PStPebFMSazini9S3539ng_D6bT3Dj0';
+
+    const supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_ANON_KEY
+    );
+
+    // OBTENER NOMBRE Y ROL DEL USUARIO
+    document.addEventListener("DOMContentLoaded", async () => {
+
+        const nameSpan = document.getElementById('user-name');
+        const roleSpan = document.getElementById('user-role');
+
+        try {
+
+            // 1. COMPROBAR SESIÓN
+            const { data: { session }, error: sessionError } =
+                await supabaseClient.auth.getSession();
+
+            if (sessionError) throw sessionError;
+
+            if (!session) {
+                window.location.href = 'iniciar_sesion.html';
+                return;
+            }
+
+            // 2. BUSCAR PERFIL DEL USUARIO
+            const { data: perfil, error: perfilError } =
+                await supabaseClient
+                    .from('perfiles')
+                    .select('nombre, apellido, rol')
+                    .eq('id', session.user.id)
+                    .single();
+
+            if (perfilError) throw perfilError;
+
+            // 3. MOSTRAR NOMBRE Y ROL
+            const nombreCompleto =
+                `${perfil.nombre} ${perfil.apellido}`;
+
+            nameSpan.textContent = `${nombreCompleto}`;
+
+            roleSpan.textContent =
+                perfil.rol.charAt(0).toUpperCase() +
+                perfil.rol.slice(1);
+
+        } catch (error) {
+
+            console.error('Error al obtener el perfil:', error);
+
+            nameSpan.textContent = '¡Hola!';
+            roleSpan.textContent = 'No se pudo cargar el perfil';
+
+        }
+
+    });
+    </script>
+    
     <script>
         const menuBtn = document.getElementById('menu-btn');
         const sidebar = document.getElementById('sidebar');
