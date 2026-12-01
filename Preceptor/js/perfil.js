@@ -28,6 +28,19 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     let perfilActual = null;
 
+    const formPerfil = document.getElementById("form-perfil-editable");
+    const accionesGuardar = document.getElementById("acciones-guardar-perfil");
+    const btnCancelar = document.getElementById("btn-cancelar-edicion");
+    const mensajeEstado = document.getElementById("perfil-mensaje");
+
+    const inputNombre = document.getElementById("input-nombre");
+    const inputApellido = document.getElementById("input-apellido");
+    const inputCorreo = document.getElementById("input-correo");
+    const inputNacimiento = document.getElementById("input-nacimiento");
+    const inputTelefono = document.getElementById("input-telefono");
+
+    const todosLosInputs = [inputNombre, inputApellido, inputCorreo, inputNacimiento, inputTelefono].filter(Boolean);
+
     function formatearRol(rol = "") {
         const limpio = rol.trim();
         if (!limpio) return "Usuario";
@@ -44,15 +57,34 @@ document.addEventListener("DOMContentLoaded", async () => {
             .join("");
     }
 
-    function formatearFechaRegistro(fechaIso) {
-        if (!fechaIso) return "No registrada";
-        const fecha = new Date(fechaIso);
-        if (Number.isNaN(fecha.getTime())) return fechaIso;
-        return fecha.toLocaleDateString("es-AR", {
-            day: "numeric",
-            month: "long",
-            year: "numeric"
+    function formatearFechaInput(valorFecha) {
+        if (!valorFecha) return "";
+        const str = String(valorFecha);
+        if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+            return str.slice(0, 10);
+        }
+        const fecha = new Date(valorFecha);
+        if (Number.isNaN(fecha.getTime())) return "";
+        return fecha.toISOString().slice(0, 10);
+    }
+
+    function restaurarInputsDesdePerfil(perfil) {
+        if (!perfil) return;
+
+        if (inputNombre) inputNombre.value = perfil.nombre || "";
+        if (inputApellido) inputApellido.value = perfil.apellido || "";
+        if (inputCorreo) inputCorreo.value = perfil.email || "";
+        if (inputNacimiento) inputNacimiento.value = formatearFechaInput(perfil.fecha_nacimiento);
+        if (inputTelefono) inputTelefono.value = perfil.telefono || "";
+
+        todosLosInputs.forEach((inp) => {
+            inp.disabled = true;
+            inp.style.background = "#f8fafc";
         });
+
+        if (accionesGuardar) {
+            accionesGuardar.style.display = "none";
+        }
     }
 
     function renderizarBloquePorRol(perfil) {
@@ -60,16 +92,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         const rolDisplay = formatearRol(perfil.rol);
         const metricsContainer = document.getElementById("role-metrics-container");
         const badgeLabel = document.getElementById("role-badge-label");
-        const extra1 = document.getElementById("detail-rol-extra");
-        const extra1Label = document.getElementById("detail-rol-extra-label");
-        const extra1Value = document.getElementById("detail-rol-extra-value");
-        const extra2 = document.getElementById("detail-rol-extra-2");
-        const extra2Label = document.getElementById("detail-rol-extra-label-2");
-        const extra2Value = document.getElementById("detail-rol-extra-value-2");
         const roleIcon = document.getElementById("profile-role-icon");
 
         const subtitleEl = document.getElementById("personal-subtitle");
-        const footerEl = document.getElementById("profile-footer");
+        const footerEl = document.querySelector(".profile-footer");
         if (subtitleEl) subtitleEl.textContent = `Datos asociados a tu perfil de ${rolLower || "usuario"} en EduConnect.`;
         if (footerEl) footerEl.textContent = `EduConnect · Perfil de ${rolDisplay}`;
 
@@ -77,34 +103,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (roleIcon) roleIcon.className = "fa-solid fa-graduation-cap";
             if (badgeLabel) badgeLabel.textContent = "Datos académicos del estudiante";
 
-            if (extra1) {
-                extra1.style.display = "block";
-                extra1Label.textContent = "Año y división";
-                extra1Value.textContent =
-                    (perfil.anio || perfil.division)
-                        ? `${perfil.anio || "-"} · División ${perfil.division || "-"}`
-                        : "Sin asignar";
-            }
-            if (extra2) extra2.style.display = "none";
-
             if (metricsContainer) {
                 metricsContainer.innerHTML = `
-                    <div class="metric">
-                        <span class="metric-icon"><i class="fa-solid fa-school"></i></span>
-                        <div>
-                            <span class="metric-label">Año</span>
-                            <strong class="metric-value">${perfil.anio || "Sin asignar"}</strong>
-                            <span class="metric-note">Ciclo lectivo</span>
-                        </div>
-                    </div>
-                    <div class="metric">
-                        <span class="metric-icon"><i class="fa-solid fa-users-rectangle"></i></span>
-                        <div>
-                            <span class="metric-label">División</span>
-                            <strong class="metric-value">${perfil.division || "Sin asignar"}</strong>
-                            <span class="metric-note">Curso actual</span>
-                        </div>
-                    </div>
                     <div class="metric">
                         <span class="metric-icon"><i class="fa-solid fa-id-card"></i></span>
                         <div>
@@ -113,25 +113,27 @@ document.addEventListener("DOMContentLoaded", async () => {
                             <span class="metric-note">Cuenta activa</span>
                         </div>
                     </div>
+                    <div class="metric">
+                        <span class="metric-icon"><i class="fa-regular fa-envelope"></i></span>
+                        <div>
+                            <span class="metric-label">Correo</span>
+                            <strong class="metric-value">${perfil.email || "-"}</strong>
+                            <span class="metric-note">Contacto institucional</span>
+                        </div>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-icon"><i class="fa-regular fa-calendar-check"></i></span>
+                        <div>
+                            <span class="metric-label">Registro</span>
+                            <strong class="metric-value">${perfil.fecha_registro ? new Date(perfil.fecha_registro).getFullYear() : "Activo"}</strong>
+                            <span class="metric-note">EduConnect</span>
+                        </div>
+                    </div>
                 `;
             }
         } else if (rolLower === "profesor" || rolLower === "docente") {
             if (roleIcon) roleIcon.className = "fa-solid fa-chalkboard-user";
             if (badgeLabel) badgeLabel.textContent = "Datos docentes";
-
-            if (extra1) {
-                extra1.style.display = "block";
-                extra1Label.textContent = "Materia";
-                extra1Value.textContent = perfil.materia || "Sin asignar";
-            }
-            if (extra2) {
-                extra2.style.display = "block";
-                extra2Label.textContent = "Año / División";
-                extra2Value.textContent =
-                    (perfil.anio || perfil.division)
-                        ? `${perfil.anio || "-"} ${perfil.division || ""}`.trim()
-                        : "No especificado";
-            }
 
             if (metricsContainer) {
                 metricsContainer.innerHTML = `
@@ -144,14 +146,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                         </div>
                     </div>
                     <div class="metric">
-                        <span class="metric-icon"><i class="fa-solid fa-chalkboard"></i></span>
-                        <div>
-                            <span class="metric-label">Año y división</span>
-                            <strong class="metric-value">${perfil.anio || "-"} ${perfil.division || ""}</strong>
-                            <span class="metric-note">Asignación actual</span>
-                        </div>
-                    </div>
-                    <div class="metric">
                         <span class="metric-icon"><i class="fa-solid fa-user-tie"></i></span>
                         <div>
                             <span class="metric-label">Rol</span>
@@ -159,26 +153,19 @@ document.addEventListener("DOMContentLoaded", async () => {
                             <span class="metric-note">Perfil docente</span>
                         </div>
                     </div>
+                    <div class="metric">
+                        <span class="metric-icon"><i class="fa-regular fa-calendar-check"></i></span>
+                        <div>
+                            <span class="metric-label">Registro</span>
+                            <strong class="metric-value">${perfil.fecha_registro ? new Date(perfil.fecha_registro).getFullYear() : "Activo"}</strong>
+                            <span class="metric-note">EduConnect</span>
+                        </div>
+                    </div>
                 `;
             }
         } else {
-            // Preceptor u otro rol
             if (roleIcon) roleIcon.className = "fa-solid fa-user-check";
             if (badgeLabel) badgeLabel.textContent = `Perfil de ${rolDisplay}`;
-
-            if (extra1) {
-                extra1.style.display = "block";
-                extra1Label.textContent = "Año / División";
-                extra1Value.textContent =
-                    (perfil.anio || perfil.division)
-                        ? `${perfil.anio || "-"} ${perfil.division || ""}`.trim()
-                        : "General / Institucional";
-            }
-            if (extra2) {
-                extra2.style.display = "block";
-                extra2Label.textContent = "Materia / Área";
-                extra2Value.textContent = perfil.materia || "Gestión institucional";
-            }
 
             if (metricsContainer) {
                 metricsContainer.innerHTML = `
@@ -191,18 +178,18 @@ document.addEventListener("DOMContentLoaded", async () => {
                         </div>
                     </div>
                     <div class="metric">
-                        <span class="metric-icon"><i class="fa-solid fa-layer-group"></i></span>
+                        <span class="metric-icon"><i class="fa-regular fa-envelope"></i></span>
                         <div>
-                            <span class="metric-label">Año / División</span>
-                            <strong class="metric-value">${perfil.anio || "General"}</strong>
-                            <span class="metric-note">${perfil.division ? `División ${perfil.division}` : "Gestión escolar"}</span>
+                            <span class="metric-label">Correo</span>
+                            <strong class="metric-value">${perfil.email || "-"}</strong>
+                            <span class="metric-note">Cuenta vinculada</span>
                         </div>
                     </div>
                     <div class="metric">
-                        <span class="metric-icon"><i class="fa-solid fa-book"></i></span>
+                        <span class="metric-icon"><i class="fa-regular fa-calendar-check"></i></span>
                         <div>
-                            <span class="metric-label">Materia / Área</span>
-                            <strong class="metric-value">${perfil.materia || "General"}</strong>
+                            <span class="metric-label">Registro</span>
+                            <strong class="metric-value">${perfil.fecha_registro ? new Date(perfil.fecha_registro).getFullYear() : "Activo"}</strong>
                             <span class="metric-note">EduConnect</span>
                         </div>
                     </div>
@@ -226,6 +213,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (error || !data) {
             console.error("Error al consultar la tabla perfiles:", error);
+            if (mensajeEstado) {
+                mensajeEstado.style.color = "#dc2626";
+                mensajeEstado.textContent = "No se pudieron cargar los datos desde Supabase.";
+            }
             return;
         }
 
@@ -252,54 +243,45 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (emailEl) emailEl.textContent = data.email || "-";
         if (roleTextEl) roleTextEl.textContent = rolFormateado;
 
-        document.getElementById("detail-nombre").textContent = nombreCompleto;
-        document.getElementById("detail-correo").textContent = data.email || "-";
-        document.getElementById("detail-telefono").textContent = formatearFechaRegistro(data.fecha_registro);
-        document.getElementById("detail-nacimiento").textContent = rolFormateado;
-
+        restaurarInputsDesdePerfil(data);
         renderizarBloquePorRol(data);
     }
 
-    const btnEditar = document.getElementById("btn-editar-perfil");
-    const btnCancelar = document.getElementById("btn-cancelar-edicion");
-    const formEditar = document.getElementById("form-editar-perfil");
-    const vistaLectura = document.getElementById("perfil-lectura");
-    const mensajeEstado = document.getElementById("perfil-mensaje");
+    document.querySelectorAll(".btn-editar-campo").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const targetId = btn.getAttribute("data-target");
+            const inputEl = document.getElementById(targetId);
+            if (!inputEl) return;
 
-    btnEditar?.addEventListener("click", () => {
-        if (!perfilActual) return;
+            inputEl.disabled = false;
+            inputEl.style.background = "#ffffff";
+            inputEl.focus();
 
-        document.getElementById("input-nombre").value = perfilActual.nombre || "";
-        document.getElementById("input-apellido").value = perfilActual.apellido || "";
-        document.getElementById("input-correo").value = perfilActual.email || "";
-        document.getElementById("input-anio").value = perfilActual.anio || "";
-        document.getElementById("input-division").value = perfilActual.division || "";
-        document.getElementById("input-materia").value = perfilActual.materia || "";
-
-        if (mensajeEstado) mensajeEstado.textContent = "";
-        if (vistaLectura) vistaLectura.style.display = "none";
-        if (formEditar) formEditar.style.display = "block";
+            if (mensajeEstado) mensajeEstado.textContent = "";
+            if (accionesGuardar) {
+                accionesGuardar.style.display = "flex";
+            }
+        });
     });
 
     btnCancelar?.addEventListener("click", () => {
-        if (formEditar) formEditar.style.display = "none";
-        if (vistaLectura) vistaLectura.style.display = "grid";
+        if (mensajeEstado) mensajeEstado.textContent = "";
+        restaurarInputsDesdePerfil(perfilActual);
     });
 
-    formEditar?.addEventListener("submit", async (e) => {
+    formPerfil?.addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!perfilActual) return;
 
-        const nuevoNombre = document.getElementById("input-nombre").value.trim();
-        const nuevoApellido = document.getElementById("input-apellido").value.trim();
-        const nuevoCorreo = document.getElementById("input-correo").value.trim();
-        const nuevoAnio = document.getElementById("input-anio").value.trim() || null;
-        const nuevaDivision = document.getElementById("input-division").value.trim() || null;
-        const nuevaMateria = document.getElementById("input-materia").value.trim() || null;
+        const nuevoNombre = inputNombre ? inputNombre.value.trim() : perfilActual.nombre;
+        const nuevoApellido = inputApellido ? inputApellido.value.trim() : perfilActual.apellido;
+        const nuevoCorreo = inputCorreo ? inputCorreo.value.trim() : perfilActual.email;
+        const nuevaFechaNacimiento = inputNacimiento && inputNacimiento.value ? inputNacimiento.value : null;
+        const nuevoTelefono = inputTelefono && inputTelefono.value.trim() ? inputTelefono.value.trim() : null;
 
         if (mensajeEstado) {
             mensajeEstado.style.color = "#1d4ed8";
-            mensajeEstado.textContent = "Guardando cambios en perfiles...";
+            mensajeEstado.textContent = "Guardando cambios en la base de datos...";
         }
 
         const { error } = await db
@@ -308,32 +290,26 @@ document.addEventListener("DOMContentLoaded", async () => {
                 nombre: nuevoNombre,
                 apellido: nuevoApellido,
                 email: nuevoCorreo,
-                anio: nuevoAnio,
-                division: nuevaDivision,
-                materia: nuevaMateria
+                fecha_nacimiento: nuevaFechaNacimiento,
+                telefono: nuevoTelefono
             })
             .eq("id", perfilActual.id);
 
         if (error) {
-            console.error("Error al actualizar perfil:", error);
+            console.error("Error al actualizar perfil en Supabase:", error);
             if (mensajeEstado) {
                 mensajeEstado.style.color = "#dc2626";
-                mensajeEstado.textContent = "No se pudo guardar: " + error.message;
+                mensajeEstado.textContent = "Error al guardar: " + error.message;
             }
             return;
         }
 
         if (mensajeEstado) {
             mensajeEstado.style.color = "#16a34a";
-            mensajeEstado.textContent = "¡Perfil actualizado en Supabase!";
+            mensajeEstado.textContent = "¡Cambios guardados en la base de datos!";
         }
 
         await cargarPerfil();
-
-        setTimeout(() => {
-            if (formEditar) formEditar.style.display = "none";
-            if (vistaLectura) vistaLectura.style.display = "grid";
-        }, 700);
     });
 
     await cargarPerfil();

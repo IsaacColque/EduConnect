@@ -12,7 +12,7 @@
 <body>
     <div class="dashboard-container">
 
-        <!-- SIDEBAR -->
+        <!-- SIDEBAR INTEGRADO DIRECTAMENTE -->
         <aside class="sidebar" id="sidebar">
             <div class="logo-container">
                 <img src="../imagenes/Estilos3/LogoEduConnect.jpeg" class="logo" alt="Logo de EduConnect">
@@ -136,8 +136,8 @@
                                             <i class="fa-solid fa-pen"></i> Editar
                                         </button>
                                     </div>
-                                    <input type="text" id="input-nombre" disabled required
-                                        style="width: 100%; padding: 8px; margin-top: 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; color: #0f172a;">
+                                    <input type="text" id="input-nombre" disabled required placeholder="Cargando nombre..."
+                                        style="width: 100%; padding: 8px; margin-top: 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; color: #0f172a; font-weight: 500;">
                                 </div>
 
                                 <!-- Apellido -->
@@ -149,8 +149,8 @@
                                             <i class="fa-solid fa-pen"></i> Editar
                                         </button>
                                     </div>
-                                    <input type="text" id="input-apellido" disabled required
-                                        style="width: 100%; padding: 8px; margin-top: 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; color: #0f172a;">
+                                    <input type="text" id="input-apellido" disabled required placeholder="Cargando apellido..."
+                                        style="width: 100%; padding: 8px; margin-top: 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; color: #0f172a; font-weight: 500;">
                                 </div>
 
                                 <!-- Correo electrónico -->
@@ -162,26 +162,40 @@
                                             <i class="fa-solid fa-pen"></i> Editar
                                         </button>
                                     </div>
-                                    <input type="email" id="input-correo" disabled required
-                                        style="width: 100%; padding: 8px; margin-top: 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; color: #0f172a;">
+                                    <input type="email" id="input-correo" disabled required placeholder="Cargando correo..."
+                                        style="width: 100%; padding: 8px; margin-top: 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; color: #0f172a; font-weight: 500;">
                                 </div>
 
-                                <!-- Rol -->
+                                <!-- Fecha de nacimiento -->
                                 <div class="detail-item">
-                                    <span class="detail-label">Rol</span>
-                                    <dd class="detail-value" id="detail-rol" style="margin-top: 8px;">-</dd>
+                                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                                        <label class="detail-label" for="input-nacimiento">Fecha de nacimiento</label>
+                                        <button type="button" class="btn-editar-campo" data-target="input-nacimiento"
+                                            style="padding: 4px 10px; border-radius: 6px; border: none; background: #1d4ed8; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;">
+                                            <i class="fa-solid fa-pen"></i> Editar
+                                        </button>
+                                    </div>
+                                    <input type="date" id="input-nacimiento" disabled
+                                        style="width: 100%; padding: 8px; margin-top: 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; color: #0f172a; font-weight: 500;">
                                 </div>
 
-                                <!-- Fecha de registro -->
+                                <!-- Teléfono -->
                                 <div class="detail-item">
-                                    <span class="detail-label">Fecha de registro</span>
-                                    <dd class="detail-value" id="detail-registro" style="margin-top: 8px;">-</dd>
+                                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                                        <label class="detail-label" for="input-telefono">Teléfono</label>
+                                        <button type="button" class="btn-editar-campo" data-target="input-telefono"
+                                            style="padding: 4px 10px; border-radius: 6px; border: none; background: #1d4ed8; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;">
+                                            <i class="fa-solid fa-pen"></i> Editar
+                                        </button>
+                                    </div>
+                                    <input type="tel" id="input-telefono" disabled placeholder="No registrado"
+                                        style="width: 100%; padding: 8px; margin-top: 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; color: #0f172a; font-weight: 500;">
                                 </div>
                             </div>
 
                             <p id="perfil-mensaje" style="margin-top: 12px; font-weight: 500;"></p>
 
-                            <!-- Aparece al presionar Editar -->
+                            <!-- Aparece al presionar cualquier botón Editar -->
                             <div id="acciones-guardar-perfil" style="display: none; gap: 10px; margin-top: 14px;">
                                 <button type="submit" id="btn-guardar-cambios"
                                     style="padding: 9px 18px; border-radius: 8px; border: none; background: #16a34a; color: #fff; cursor: pointer; font-weight: 600;">
@@ -206,7 +220,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../../supabase.js"></script>
 
-    <!-- Script del Boton Hamburguesa -->
+    <!-- SCRIPT DEL BOTÓN HAMBURGUESA -->
     <script>
         const menuBtn = document.getElementById('menu-btn');
         const sidebar = document.getElementById('sidebar');
@@ -218,7 +232,7 @@
         }
     </script>
 
-    <!-- Script de perfil en Navbar -->
+    <!-- SCRIPT DE PERFIL EN NAVBAR -->
     <script>
         document.addEventListener("DOMContentLoaded", () => {
             const nameSpan = document.getElementById('user-name');
