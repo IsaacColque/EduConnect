@@ -99,46 +99,22 @@
                     <div class="profile-heading">
                         <h1>Mi perfil</h1>
                     </div>
-
+                    
                     <section class="profile-overview" aria-labelledby="profile-name">
-                        <div class="profile-avatar" aria-hidden="true">SG</div>
+                        <div class="profile-avatar" id="profile-avatar" aria-hidden="true">--</div>
                         <div class="profile-identity">
-                            <h2 id="profile-name">Sebastian Guardia</h2>
-                            <p>sebastianguardia@gmail.com</p>
+                            <h2 id="profile-name">Cargando...</h2>
+                            <p id="profile-email">...</p>
                             <span class="profile-role">
-                                <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>
-                                Profesor
+                                <i class="fa-solid fa-graduation-cap" id="profile-role-icon" aria-hidden="true"></i>
+                                <span id="profile-role-text">...</span>
                             </span>
                         </div>
 
-                        <span class="example-label">Valores de ejemplo</span>
+                        <span class="example-label" id="role-badge-label">Datos según rol</span>
 
-                        <div class="student-metrics">
-                            <div class="metric">
-                                <span class="metric-icon"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span>
-                                <div>
-                                    <span class="metric-label">Promedio general</span>
-                                    <strong class="metric-value">8,7 / 10</strong>
-                                    <span class="metric-note">Ciclo actual</span>
-                                </div>
-                            </div>
-                            <div class="metric">
-                                <span class="metric-icon"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i></span>
-                                <div>
-                                    <span class="metric-label">Asistencia general</span>
-                                    <strong class="metric-value">94%</strong>
-                                    <span class="metric-note">Ciclo actual</span>
-                                </div>
-                            </div>
-                            <div class="metric">
-                                <span class="metric-icon"><i class="fa-solid fa-list-check" aria-hidden="true"></i></span>
-                                <div>
-                                    <span class="metric-label">Tareas entregadas</span>
-                                    <strong class="metric-value">18 / 20</strong>
-                                    <span class="metric-note">Este periodo</span>
-                                </div>
-                            </div>
-                        </div>
+                        <!-- Contenedor dinámico según el rol -->
+                        <div class="student-metrics" id="role-metrics-container"></div>
                     </section>
 
                     <section class="profile-section" aria-labelledby="personal-heading">
@@ -146,28 +122,72 @@
                             <span class="section-icon"><i class="fa-regular fa-user" aria-hidden="true"></i></span>
                             <div>
                                 <h2 id="personal-heading">Información personal</h2>
-                                <p>Datos asociados a tu perfil de estudiante.</p>
+                                <p id="personal-subtitle">Datos asociados a tu cuenta.</p>
                             </div>
                         </div>
 
-                        <dl class="details-grid">
+                        <!-- Vista de solo lectura -->
+                        <dl class="details-grid" id="perfil-lectura">
                             <div class="detail-item">
                                 <dt class="detail-label">Nombre completo</dt>
-                                <dd class="detail-value">Sebastian Guardia</dd>
+                                <dd class="detail-value" id="detail-nombre">-</dd>
                             </div>
                             <div class="detail-item">
                                 <dt class="detail-label">Correo electrónico</dt>
-                                <dd class="detail-value">sebastianguardia@gmail.com</dd>
+                                <dd class="detail-value" id="detail-correo">-</dd>
                             </div>
                             <div class="detail-item">
                                 <dt class="detail-label">Teléfono</dt>
-                                <dd class="detail-value pending-value">+54 3825 410060</dd>
+                                <dd class="detail-value pending-value" id="detail-telefono">No registrado</dd>
                             </div>
                             <div class="detail-item">
                                 <dt class="detail-label">Fecha de nacimiento</dt>
-                                <dd class="detail-value pending-value">24 de septiembre de 2007</dd>
+                                <dd class="detail-value pending-value" id="detail-nacimiento">No registrada</dd>
+                            </div>
+                            <!-- Campo específico del rol (ej: Curso/División para estudiante o Área/Cargo para docente/preceptor) -->
+                            <div class="detail-item" id="detail-rol-extra" style="display: none;">
+                                <dt class="detail-label" id="detail-rol-extra-label">Detalle del rol</dt>
+                                <dd class="detail-value" id="detail-rol-extra-value">-</dd>
                             </div>
                         </dl>
+
+                        <!-- Formulario de edición en base de datos -->
+                        <form id="form-editar-perfil" style="display: none; margin-top: 16px;">
+                            <div class="details-grid">
+                                <div class="detail-item">
+                                    <label class="detail-label" for="input-nombre">Nombre completo</label>
+                                    <input type="text" id="input-nombre" required style="width: 100%; padding: 8px; margin-top: 6px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                                </div>
+                                <div class="detail-item">
+                                    <label class="detail-label" for="input-correo">Correo electrónico</label>
+                                    <input type="email" id="input-correo" required style="width: 100%; padding: 8px; margin-top: 6px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                                </div>
+                                <div class="detail-item">
+                                    <label class="detail-label" for="input-telefono">Teléfono</label>
+                                    <input type="text" id="input-telefono" placeholder="+54 3825 ..." style="width: 100%; padding: 8px; margin-top: 6px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                                </div>
+                                <div class="detail-item">
+                                    <label class="detail-label" for="input-nacimiento">Fecha de nacimiento</label>
+                                    <input type="date" id="input-nacimiento" style="width: 100%; padding: 8px; margin-top: 6px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                                </div>
+                                <!-- Campo extra editable según rol -->
+                                <div class="detail-item" id="edit-rol-extra" style="display: none;">
+                                    <label class="detail-label" id="input-rol-extra-label" for="input-rol-extra">Detalle del rol</label>
+                                    <input type="text" id="input-rol-extra" style="width: 100%; padding: 8px; margin-top: 6px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                                </div>
+                            </div>
+
+                            <p id="perfil-mensaje" style="margin-top: 12px; font-weight: 500;"></p>
+
+                            <div style="display: flex; gap: 10px; margin-top: 14px;">
+                                <button type="submit" style="padding: 8px 16px; border-radius: 8px; border: none; background: #16a34a; color: #fff; cursor: pointer; font-weight: 600;">
+                                    Guardar en base de datos
+                                </button>
+                                <button type="button" id="btn-cancelar-edicion" style="padding: 8px 16px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer; font-weight: 600;">
+                                    Cancelar
+                                </button>
+                            </div>
+                        </form>
                     </section>
 
                     <footer class="profile-footer">
