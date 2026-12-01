@@ -278,7 +278,7 @@
       const rolLocal = localStorage.getItem('usuarioRol');
 
       if (nombreLocal && rolLocal) {
-      if (nameSpan) nameSpan.textContent = `¡Hola, ${nombreLocal}!`;
+      if (nameSpan) nameSpan.textContent = `${nombreLocal}`;
       if (roleSpan) roleSpan.textContent = rolLocal;
       } else {
       window.location.href = '../iniciar_sesion.html';
