@@ -11,7 +11,7 @@
 </head>
 <body>
     <div class="dashboard-container">
-        
+
         <!-- SIDEBAR INTEGRADO DIRECTAMENTE -->
         <aside class="sidebar" id="sidebar">
             <div class="logo-container">
@@ -106,41 +106,41 @@
                     </div>
 
                     <section class="profile-overview" aria-labelledby="profile-name">
-                        <div class="profile-avatar" aria-hidden="true">IC</div>
+                        <div class="profile-avatar" id="profile-avatar" aria-hidden="true">--</div>
                         <div class="profile-identity">
-                            <h2 id="profile-name">Isaac Colque</h2>
-                            <p>isaccolque37@gmail.com</p>
+                            <h2 id="profile-name">Cargando...</h2>
+                            <p id="profile-email">...</p>
                             <span class="profile-role">
-                                <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>
-                                Estudiante
+                                <i class="fa-solid fa-graduation-cap" id="profile-role-icon" aria-hidden="true"></i>
+                                <span id="profile-role-text">Estudiante</span>
                             </span>
                         </div>
 
-                        <span class="example-label">Valores de ejemplo</span>
+                        <span class="example-label" id="role-badge-label">Datos del estudiante</span>
 
-                        <div class="student-metrics">
+                        <div class="student-metrics" id="role-metrics-container">
                             <div class="metric">
-                                <span class="metric-icon"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span>
+                                <span class="metric-icon"><i class="fa-solid fa-id-card" aria-hidden="true"></i></span>
                                 <div>
-                                    <span class="metric-label">Promedio general</span>
-                                    <strong class="metric-value">8,7 / 10</strong>
-                                    <span class="metric-note">Ciclo actual</span>
+                                    <span class="metric-label">Rol</span>
+                                    <strong class="metric-value" id="metric-rol">Estudiante</strong>
+                                    <span class="metric-note">Cuenta activa</span>
+                                </div>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-icon"><i class="fa-regular fa-envelope" aria-hidden="true"></i></span>
+                                <div>
+                                    <span class="metric-label">Correo</span>
+                                    <strong class="metric-value" id="metric-correo">-</strong>
+                                    <span class="metric-note">Contacto institucional</span>
                                 </div>
                             </div>
                             <div class="metric">
                                 <span class="metric-icon"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i></span>
                                 <div>
-                                    <span class="metric-label">Asistencia general</span>
-                                    <strong class="metric-value">94%</strong>
-                                    <span class="metric-note">Ciclo actual</span>
-                                </div>
-                            </div>
-                            <div class="metric">
-                                <span class="metric-icon"><i class="fa-solid fa-list-check" aria-hidden="true"></i></span>
-                                <div>
-                                    <span class="metric-label">Tareas entregadas</span>
-                                    <strong class="metric-value">18 / 20</strong>
-                                    <span class="metric-note">Este periodo</span>
+                                    <span class="metric-label">Registro</span>
+                                    <strong class="metric-value" id="metric-registro">Activo</strong>
+                                    <span class="metric-note">EduConnect</span>
                                 </div>
                             </div>
                         </div>
@@ -151,28 +151,91 @@
                             <span class="section-icon"><i class="fa-regular fa-user" aria-hidden="true"></i></span>
                             <div>
                                 <h2 id="personal-heading">Información personal</h2>
-                                <p>Datos asociados a tu perfil de estudiante.</p>
+                                <p id="personal-subtitle">Datos asociados a tu perfil de estudiante.</p>
                             </div>
                         </div>
 
-                        <dl class="details-grid">
-                            <div class="detail-item">
-                                <dt class="detail-label">Nombre completo</dt>
-                                <dd class="detail-value">Isaac Colque</dd>
+                        <form id="form-perfil-editable">
+                            <div class="details-grid">
+                                <!-- Nombre -->
+                                <div class="detail-item">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                                        <label class="detail-label" for="input-nombre">Nombre</label>
+                                        <button type="button" class="btn-editar-campo" data-target="input-nombre"
+                                            style="padding: 4px 10px; border-radius: 6px; border: none; background: #1d4ed8; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;">
+                                            <i class="fa-solid fa-pen"></i> Editar
+                                        </button>
+                                    </div>
+                                    <input type="text" id="input-nombre" disabled required placeholder="Cargando nombre..."
+                                        style="width: 100%; padding: 8px; margin-top: 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; color: #0f172a; font-weight: 500;">
+                                </div>
+
+                                <!-- Apellido -->
+                                <div class="detail-item">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                                        <label class="detail-label" for="input-apellido">Apellido</label>
+                                        <button type="button" class="btn-editar-campo" data-target="input-apellido"
+                                            style="padding: 4px 10px; border-radius: 6px; border: none; background: #1d4ed8; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;">
+                                            <i class="fa-solid fa-pen"></i> Editar
+                                        </button>
+                                    </div>
+                                    <input type="text" id="input-apellido" disabled required placeholder="Cargando apellido..."
+                                        style="width: 100%; padding: 8px; margin-top: 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; color: #0f172a; font-weight: 500;">
+                                </div>
+
+                                <!-- Correo electrónico -->
+                                <div class="detail-item">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                                        <label class="detail-label" for="input-correo">Correo electrónico</label>
+                                        <button type="button" class="btn-editar-campo" data-target="input-correo"
+                                            style="padding: 4px 10px; border-radius: 6px; border: none; background: #1d4ed8; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;">
+                                            <i class="fa-solid fa-pen"></i> Editar
+                                        </button>
+                                    </div>
+                                    <input type="email" id="input-correo" disabled required placeholder="Cargando correo..."
+                                        style="width: 100%; padding: 8px; margin-top: 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; color: #0f172a; font-weight: 500;">
+                                </div>
+
+                                <!-- Fecha de nacimiento -->
+                                <div class="detail-item">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                                        <label class="detail-label" for="input-nacimiento">Fecha de nacimiento</label>
+                                        <button type="button" class="btn-editar-campo" data-target="input-nacimiento"
+                                            style="padding: 4px 10px; border-radius: 6px; border: none; background: #1d4ed8; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;">
+                                            <i class="fa-solid fa-pen"></i> Editar
+                                        </button>
+                                    </div>
+                                    <input type="date" id="input-nacimiento" disabled
+                                        style="width: 100%; padding: 8px; margin-top: 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; color: #0f172a; font-weight: 500;">
+                                </div>
+
+                                <!-- Teléfono -->
+                                <div class="detail-item">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                                        <label class="detail-label" for="input-telefono">Teléfono</label>
+                                        <button type="button" class="btn-editar-campo" data-target="input-telefono"
+                                            style="padding: 4px 10px; border-radius: 6px; border: none; background: #1d4ed8; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;">
+                                            <i class="fa-solid fa-pen"></i> Editar
+                                        </button>
+                                    </div>
+                                    <input type="tel" id="input-telefono" disabled placeholder="No registrado"
+                                        style="width: 100%; padding: 8px; margin-top: 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; color: #0f172a; font-weight: 500;">
+                                </div>
                             </div>
-                            <div class="detail-item">
-                                <dt class="detail-label">Correo electrónico</dt>
-                                <dd class="detail-value">isaccolque37@gmail.com</dd>
+
+                            <p id="perfil-mensaje" style="margin-top: 12px; font-weight: 500;"></p>
+
+                            <div id="acciones-guardar-perfil" style="display: none; gap: 10px; margin-top: 14px;">
+                                <button type="submit" id="btn-guardar-cambios"
+                                    style="padding: 9px 18px; border-radius: 8px; border: none; background: #16a34a; color: #fff; cursor: pointer; font-weight: 600;">
+                                    Guardar cambios
+                                </button>
+                                <button type="button" id="btn-cancelar-edicion"
+                                    style="padding: 9px 16px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer; font-weight: 600;">
+                                    Cancelar
+                                </button>
                             </div>
-                            <div class="detail-item">
-                                <dt class="detail-label">Teléfono</dt>
-                                <dd class="detail-value pending-value">+54 3825 410060</dd>
-                            </div>
-                            <div class="detail-item">
-                                <dt class="detail-label">Fecha de nacimiento</dt>
-                                <dd class="detail-value pending-value">24 de septiembre de 2007</dd>
-                            </div>
-                        </dl>
+                        </form>
                     </section>
 
                     <footer class="profile-footer">
@@ -185,77 +248,229 @@
 
     <!-- SCRIPTS -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-    <script>
-    // CONEXIÓN CON SUPABASE
-    const SUPABASE_URL = 'https://fudtngwtdvziowrbamyp.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_PStPebFMSazini9S3539ng_D6bT3Dj0';
-
-    const supabaseClient = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_ANON_KEY
-    );
-
-    // OBTENER NOMBRE Y ROL DEL USUARIO
-    document.addEventListener("DOMContentLoaded", async () => {
-
-        const nameSpan = document.getElementById('user-name');
-        const roleSpan = document.getElementById('user-role');
-
-        try {
-
-            // 1. COMPROBAR SESIÓN
-            const { data: { session }, error: sessionError } =
-                await supabaseClient.auth.getSession();
-
-            if (sessionError) throw sessionError;
-
-            if (!session) {
-                window.location.href = 'iniciar_sesion.html';
-                return;
-            }
-
-            // 2. BUSCAR PERFIL DEL USUARIO
-            const { data: perfil, error: perfilError } =
-                await supabaseClient
-                    .from('perfiles')
-                    .select('nombre, apellido, rol')
-                    .eq('id', session.user.id)
-                    .single();
-
-            if (perfilError) throw perfilError;
-
-            // 3. MOSTRAR NOMBRE Y ROL
-            const nombreCompleto =
-                `${perfil.nombre} ${perfil.apellido}`;
-
-            nameSpan.textContent = `${nombreCompleto}`;
-
-            roleSpan.textContent =
-                perfil.rol.charAt(0).toUpperCase() +
-                perfil.rol.slice(1);
-
-        } catch (error) {
-
-            console.error('Error al obtener el perfil:', error);
-
-            nameSpan.textContent = '¡Hola!';
-            roleSpan.textContent = 'No se pudo cargar el perfil';
-
-        }
-
-    });
-    </script>
     
     <script>
-        const menuBtn = document.getElementById('menu-btn');
-        const sidebar = document.getElementById('sidebar');
+        (function () {
+            var SUPABASE_URL = window.SUPABASE_URL || 'https://fudtngwtdvziowrbamyp.supabase.co';
+            var SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || 'sb_publishable_PStPebFMSazini9S3539ng_D6bT3Dj0';
 
-        if (menuBtn && sidebar) {
-            menuBtn.addEventListener('click', () => {
-                sidebar.classList.toggle('collapsed');
+            window.SUPABASE_URL = SUPABASE_URL;
+            window.SUPABASE_ANON_KEY = SUPABASE_ANON_KEY;
+
+            var db = window.supabaseClient || (window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null);
+            if (db) window.supabaseClient = db;
+
+            const menuBtn = document.getElementById('menu-btn');
+            const sidebar = document.getElementById('sidebar');
+            if (menuBtn && sidebar) {
+                menuBtn.addEventListener('click', () => {
+                    sidebar.classList.toggle('collapsed');
+                });
+            }
+
+            function formatearRol(rol) {
+                if (!rol) return 'Estudiante';
+                var limpio = String(rol).trim();
+                return limpio.charAt(0).toUpperCase() + limpio.slice(1);
+            }
+
+            function obtenerIniciales(nombre, apellido) {
+                var full = `${nombre || ''} ${apellido || ''}`.trim();
+                if (!full) return 'EC';
+                return full.split(/\s+/).slice(0, 2).map(p => p[0]?.toUpperCase() || '').join('');
+            }
+
+            function formatearFechaInput(valorFecha) {
+                if (!valorFecha) return '';
+                var str = String(valorFecha);
+                if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
+                var fecha = new Date(valorFecha);
+                if (Number.isNaN(fecha.getTime())) return '';
+                return fecha.toISOString().slice(0, 10);
+            }
+
+            document.addEventListener("DOMContentLoaded", async () => {
+                const nameSpan = document.getElementById('user-name');
+                const roleSpan = document.getElementById('user-role');
+
+                const nombreLocal = localStorage.getItem('usuarioNombre');
+                const rolLocal = localStorage.getItem('usuarioRol');
+                const correoLocal = localStorage.getItem('usuarioCorreo') || localStorage.getItem('usuarioEmail');
+                const idLocal = localStorage.getItem('usuarioId');
+
+                if (nombreLocal && nameSpan) nameSpan.textContent = nombreLocal;
+                if (rolLocal && roleSpan) roleSpan.textContent = formatearRol(rolLocal);
+
+                if (!db) {
+                    console.error('No se pudo inicializar el cliente de Supabase.');
+                    return;
+                }
+
+                const { data: { session } } = await db.auth.getSession();
+                const authUserId = session?.user?.id || idLocal;
+                const authEmail = session?.user?.email || correoLocal;
+
+                if (!authUserId && !authEmail && !nombreLocal) {
+                    window.location.href = 'iniciar_sesion.html';
+                    return;
+                }
+
+                let perfilActual = null;
+
+                const formPerfil = document.getElementById('form-perfil-editable');
+                const accionesGuardar = document.getElementById('acciones-guardar-perfil');
+                const btnCancelar = document.getElementById('btn-cancelar-edicion');
+                const mensajeEstado = document.getElementById('perfil-mensaje');
+
+                const inputNombre = document.getElementById('input-nombre');
+                const inputApellido = document.getElementById('input-apellido');
+                const inputCorreo = document.getElementById('input-correo');
+                const inputNacimiento = document.getElementById('input-nacimiento');
+                const inputTelefono = document.getElementById('input-telefono');
+
+                const todosLosInputs = [inputNombre, inputApellido, inputCorreo, inputNacimiento, inputTelefono].filter(Boolean);
+
+                function restaurarInputs(perfil) {
+                    if (!perfil) return;
+                    if (inputNombre) inputNombre.value = perfil.nombre || '';
+                    if (inputApellido) inputApellido.value = perfil.apellido || '';
+                    if (inputCorreo) inputCorreo.value = perfil.email || '';
+                    if (inputNacimiento) inputNacimiento.value = formatearFechaInput(perfil.fecha_nacimiento);
+                    if (inputTelefono) inputTelefono.value = perfil.telefono || '';
+
+                    todosLosInputs.forEach((inp) => {
+                        inp.disabled = true;
+                        inp.style.background = '#f8fafc';
+                    });
+
+                    if (accionesGuardar) accionesGuardar.style.display = 'none';
+                }
+
+                async function cargarPerfil() {
+                    let query = db.from('perfiles').select('*');
+                    if (authUserId) {
+                        query = query.eq('id', authUserId);
+                    } else if (authEmail) {
+                        query = query.eq('email', authEmail);
+                    } else {
+                        query = query.eq('nombre', nombreLocal);
+                    }
+
+                    const { data, error } = await query.maybeSingle();
+                    if (error || !data) {
+                        console.error('Error al consultar perfiles:', error);
+                        return;
+                    }
+
+                    perfilActual = data;
+
+                    const nombreCompleto = `${data.nombre || ''} ${data.apellido || ''}`.trim() || nombreLocal || 'Estudiante';
+                    const rolFormateado = formatearRol(data.rol || rolLocal || 'Estudiante');
+
+                    if (nameSpan) nameSpan.textContent = nombreCompleto;
+                    if (roleSpan) roleSpan.textContent = rolFormateado;
+
+                    localStorage.setItem('usuarioId', data.id);
+                    localStorage.setItem('usuarioNombre', nombreCompleto);
+                    localStorage.setItem('usuarioRol', rolFormateado);
+                    if (data.email) localStorage.setItem('usuarioCorreo', data.email);
+
+                    const avatarEl = document.getElementById('profile-avatar');
+                    const nameEl = document.getElementById('profile-name');
+                    const emailEl = document.getElementById('profile-email');
+                    const roleTextEl = document.getElementById('profile-role-text');
+                    const metricRolEl = document.getElementById('metric-rol');
+                    const metricCorreoEl = document.getElementById('metric-correo');
+                    const metricRegistroEl = document.getElementById('metric-registro');
+
+                    if (avatarEl) avatarEl.textContent = obtenerIniciales(data.nombre, data.apellido);
+                    if (nameEl) nameEl.textContent = nombreCompleto;
+                    if (emailEl) emailEl.textContent = data.email || '-';
+                    if (roleTextEl) roleTextEl.textContent = rolFormateado;
+                    if (metricRolEl) metricRolEl.textContent = rolFormateado;
+                    if (metricCorreoEl) metricCorreoEl.textContent = data.email || '-';
+                    if (metricRegistroEl) {
+                        metricRegistroEl.textContent = data.fecha_registro ? new Date(data.fecha_registro).getFullYear() : 'Activo';
+                    }
+
+                    restaurarInputs(data);
+                }
+
+                document.querySelectorAll('.btn-editar-campo').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const targetId = btn.getAttribute('data-target');
+                        const inputEl = document.getElementById(targetId);
+                        if (!inputEl) return;
+
+                        inputEl.disabled = false;
+                        inputEl.style.background = '#ffffff';
+                        inputEl.focus();
+
+                        if (mensajeEstado) mensajeEstado.textContent = '';
+                        if (accionesGuardar) accionesGuardar.style.display = 'flex';
+                    });
+                });
+
+                btnCancelar?.addEventListener('click', () => {
+                    if (mensajeEstado) mensajeEstado.textContent = '';
+                    restaurarInputs(perfilActual);
+                });
+
+                formPerfil?.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    if (!perfilActual) return;
+
+                    const nuevoNombre = inputNombre ? inputNombre.value.trim() : perfilActual.nombre;
+                    const nuevoApellido = inputApellido ? inputApellido.value.trim() : perfilActual.apellido;
+                    const nuevoCorreo = inputCorreo ? inputCorreo.value.trim() : perfilActual.email;
+                    const nuevaFechaNacimiento = inputNacimiento && inputNacimiento.value ? inputNacimiento.value : null;
+                    const nuevoTelefono = inputTelefono && inputTelefono.value.trim() ? inputTelefono.value.trim() : null;
+
+                    if (mensajeEstado) {
+                        mensajeEstado.style.color = '#1d4ed8';
+                        mensajeEstado.textContent = 'Guardando cambios en la base de datos...';
+                    }
+
+                    const { data: actualizado, error } = await db
+                        .from('perfiles')
+                        .update({
+                            nombre: nuevoNombre,
+                            apellido: nuevoApellido,
+                            email: nuevoCorreo,
+                            fecha_nacimiento: nuevaFechaNacimiento,
+                            telefono: nuevoTelefono
+                        })
+                        .eq('id', perfilActual.id)
+                        .select();
+
+                    if (error) {
+                        console.error('Error al actualizar perfil:', error);
+                        if (mensajeEstado) {
+                            mensajeEstado.style.color = '#dc2626';
+                            mensajeEstado.textContent = 'Error al guardar: ' + error.message;
+                        }
+                        return;
+                    }
+
+                    if (!actualizado || actualizado.length === 0) {
+                        if (mensajeEstado) {
+                            mensajeEstado.style.color = '#d97706';
+                            mensajeEstado.textContent = 'No se actualizó ninguna fila en Supabase (revisá RLS o el ID).';
+                        }
+                        return;
+                    }
+
+                    if (mensajeEstado) {
+                        mensajeEstado.style.color = '#16a34a';
+                        mensajeEstado.textContent = '¡Cambios guardados en la base de datos!';
+                    }
+
+                    await cargarPerfil();
+                });
+
+                await cargarPerfil();
             });
-        }
+        })();
     </script>
 </body>
 </html>
