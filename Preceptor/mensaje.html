@@ -84,8 +84,8 @@
                 <div class="navbar-right">
                     <div class="user-profile-top">
                         <div class="user-info-text">
-                            <span class="user-name">¡Hola, Preceptor/a!</span>
-                            <span class="user-role">Preceptoría Turno Tarde</span>
+                            <span class="user-name" id="user-name">Cargando...</span>
+                            <span class="user-role" id="user-role">....</span>
                         </div>
                         <div class="avatar-container"><i class="fa-solid fa-circle-user"></i></div>
                     </div>
@@ -181,6 +181,23 @@
                 sidebar.classList.toggle('collapsed');
             });
         }
+    </script>
+    <!-- SCRIPT DE PERFIL EN NAVBAR -->
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+      const nameSpan = document.getElementById('user-name');
+      const roleSpan = document.getElementById('user-role');
+
+      const nombreLocal = localStorage.getItem('usuarioNombre');
+      const rolLocal = localStorage.getItem('usuarioRol');
+
+      if (nombreLocal && rolLocal) {
+      if (nameSpan) nameSpan.textContent = `${nombreLocal}`;
+      if (roleSpan) roleSpan.textContent = rolLocal;
+      } else {
+      window.location.href = '../iniciar_sesion.html';
+      }
+      });
     </script>
 </body>
 </html>
