@@ -1,6 +1,6 @@
 // 1. Configuración de credenciales de Supabase
 var SUPABASE_URL = window.SUPABASE_URL || 'https://fudtngwtdvziowrbamyp.supabase.co';
-var SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || 'sb_publishable_9Slr_t--WLGY6voRBemjjw_nMIRdISo';
+var SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || 'sb_publishable_PStPebFMSazini9S3539ng_D6bT3Dj0';
 
 window.SUPABASE_URL = SUPABASE_URL;
 window.SUPABASE_ANON_KEY = SUPABASE_ANON_KEY;
