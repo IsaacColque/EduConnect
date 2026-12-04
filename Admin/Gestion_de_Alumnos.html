@@ -32,7 +32,6 @@
             <a href="Gestion_de_Preceptor.html" class="nav-item">
                 <i class="fas fa-database"></i> Gestión de Preceptores
             </a>
-
         </nav>
 
         <div class="sidebar-footer">
@@ -58,9 +57,9 @@
 
         <!-- PESTAÑAS DE NAVEGACIÓN -->
         <div class="tabs-container">
-            <button type="button" class="tab-link active" style="background:none; border-top:none; border-left:none; border-right:none; cursor:pointer;" onclick="cambiarPestaña('alumnos', event)">Alumnos</button>
-            <button type="button" class="tab-link" style="background:none; border-top:none; border-left:none; border-right:none; cursor:pointer;" onclick="cambiarPestaña('anos', event)">Años</button>
-            <button type="button" class="tab-link" style="background:none; border-top:none; border-left:none; border-right:none; cursor:pointer;" onclick="cambiarPestaña('divisiones', event)">Divisiones</button>
+            <button type="button" class="tab-link active" onclick="cambiarPestaña('alumnos', event)">Alumnos</button>
+            <button type="button" class="tab-link" onclick="cambiarPestaña('anos', event)">Años</button>
+            <button type="button" class="tab-link" onclick="cambiarPestaña('divisiones', event)">Divisiones</button>
         </div>
 
         <!-- SECCIÓN ALUMNOS -->
@@ -166,10 +165,14 @@
         </div>
     </div>
 
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
-        let dbAlumnos = JSON.parse(localStorage.getItem('edu_alumnos')) || [
-            { id: 1, nombre: 'David', apellido: 'Andacaba', dni: '46123456', celular: '3825554433', ano: '5° AÑO', division: '1° DIVISION', estado: 'Activo' }
-        ];
+        const SUPABASE_URL = 'https://fudtngwtdvziowrbamyp.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_PStPebFMSazini9S3539ng_D6bT3Dj0';
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let dbAlumnos = [];
 
         let dbAnos = JSON.parse(localStorage.getItem('edu_anos')) || [
             { id: 1, nombre: '1° AÑO', estado: 'Activo' },
@@ -185,8 +188,9 @@
             { id: 2, nombre: '2° DIVISION', estado: 'Activo' }
         ];
 
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
             renderizarTablas();
+            await cargarAlumnosSupabase();
 
             const menuBtn = document.getElementById('menu-btn');
             const sidebar = document.getElementById('sidebar');
@@ -196,6 +200,22 @@
                 });
             }
         });
+
+        async function cargarAlumnosSupabase() {
+            const { data, error } = await sb
+                .from('perfiles')
+                .select('*')
+                .eq('rol', 'alumno')
+                .order('fecha_registro', { ascending: true });
+
+            if (error) {
+                console.error('Error al cargar alumnos:', error.message);
+                return;
+            }
+
+            dbAlumnos = data || [];
+            renderizarTablas();
+        }
 
         function cambiarPestaña(pestana, evt) {
             document.querySelectorAll('.tab-link').forEach(btn => btn.classList.remove('active'));
@@ -215,21 +235,26 @@
             const tbodyAlumnos = document.getElementById('tablaAlumnosBody');
             tbodyAlumnos.innerHTML = '';
             dbAlumnos.forEach((al, i) => {
+                const celularMostrado = al.telefono || al.celular || '-';
+                const anoMostrado = al.anio || al.ano || '-';
+                const estadoMostrado = al.estado || 'Activo';
+                const idCorto = String(al.id || i + 1).slice(0, 6);
+
                 tbodyAlumnos.innerHTML += `
                     <tr>
-                        <td>#${al.id}</td>
-                        <td>${al.nombre}</td>
-                        <td>${al.apellido}</td>
-                        <td>${al.dni}</td>
-                        <td>${al.celular}</td>
-                        <td><span class="badge-info">${al.ano}</span></td>
-                        <td><span class="badge-info">${al.division}</span></td>
-                        <td><span class="${al.estado === 'Activo' ? 'status-active' : 'status-inactive'}">${al.estado}</span></td>
+                        <td>#${idCorto}</td>
+                        <td>${al.nombre || ''}</td>
+                        <td>${al.apellido || ''}</td>
+                        <td>${al.dni || ''}</td>
+                        <td>${celularMostrado}</td>
+                        <td><span class="badge-info">${anoMostrado}</span></td>
+                        <td><span class="badge-info">${al.division || ''}</span></td>
+                        <td><span class="${estadoMostrado === 'Activo' ? 'status-active' : 'status-inactive'}">${estadoMostrado}</span></td>
                         <td>
                             <div class="action-buttons">
                                 <button type="button" class="btn-action btn-ver" onclick="verRegistro('alumno', ${i})">Ver</button>
                                 <button type="button" class="btn-action btn-editar" onclick="editarRegistro('alumno', ${i})">Editar</button>
-                                <button type="button" class="btn-action btn-desactivar" onclick="toggleEstado('alumno', ${i})">${al.estado === 'Activo' ? 'Desactivar' : 'Activar'}</button>
+                                <button type="button" class="btn-action btn-desactivar" onclick="toggleEstado('alumno', ${i})">${estadoMostrado === 'Activo' ? 'Desactivar' : 'Activar'}</button>
                             </div>
                         </td>
                     </tr>`;
@@ -271,7 +296,6 @@
                     </tr>`;
             });
 
-            localStorage.setItem('edu_alumnos', JSON.stringify(dbAlumnos));
             localStorage.setItem('edu_anos', JSON.stringify(dbAnos));
             localStorage.setItem('edu_divisiones', JSON.stringify(dbDivisiones));
         }
@@ -286,16 +310,17 @@
 
             if (tipo === 'alumno') {
                 document.getElementById('modalTitle').textContent = index === -1 ? 'Agregar Alumno' : 'Editar Alumno';
-                const item = index !== -1 ? dbAlumnos[index] : { id: dbAlumnos.length + 1, nombre: '', apellido: '', dni: '', celular: '', ano: '5° AÑO', division: '1° DIVISION' };
+                const item = index !== -1
+                    ? dbAlumnos[index]
+                    : { nombre: '', apellido: '', dni: '', telefono: '', anio: '5° AÑO', division: '1° DIVISION' };
 
                 container.innerHTML = `
-                    <div class="form-group-modal"><label>ID</label><input type="number" id="f_id" value="${item.id}" required></div>
-                    <div class="form-group-modal"><label>Nombre</label><input type="text" id="f_nombre" value="${item.nombre}" required></div>
-                    <div class="form-group-modal"><label>Apellido</label><input type="text" id="f_apellido" value="${item.apellido}" required></div>
-                    <div class="form-group-modal"><label>DNI</label><input type="text" id="f_dni" value="${item.dni}" required></div>
-                    <div class="form-group-modal"><label>Celular</label><input type="text" id="f_celular" value="${item.celular}" required></div>
-                    <div class="form-group-modal"><label>Año</label><input type="text" id="f_ano" value="${item.ano}" placeholder="Ej: 5° AÑO" required></div>
-                    <div class="form-group-modal"><label>División</label><input type="text" id="f_division" value="${item.division}" placeholder="Ej: 1° DIVISION" required></div>
+                    <div class="form-group-modal"><label>Nombre</label><input type="text" id="f_nombre" value="${item.nombre || ''}" required></div>
+                    <div class="form-group-modal"><label>Apellido</label><input type="text" id="f_apellido" value="${item.apellido || ''}" required></div>
+                    <div class="form-group-modal"><label>DNI</label><input type="text" id="f_dni" value="${item.dni || ''}" required></div>
+                    <div class="form-group-modal"><label>Celular</label><input type="text" id="f_celular" value="${item.telefono || item.celular || ''}" required></div>
+                    <div class="form-group-modal"><label>Año</label><input type="text" id="f_ano" value="${item.anio || item.ano || '5° AÑO'}" placeholder="Ej: 5° AÑO" required></div>
+                    <div class="form-group-modal"><label>División</label><input type="text" id="f_division" value="${item.division || ''}" placeholder="Ej: 1° DIVISION" required></div>
                 `;
             } else if (tipo === 'ano') {
                 document.getElementById('modalTitle').textContent = index === -1 ? 'Agregar Año' : 'Editar Año';
@@ -316,23 +341,39 @@
             }
         }
 
-        function guardarRegistroModal(event) {
+        async function guardarRegistroModal(event) {
             event.preventDefault();
             const tipo = document.getElementById('modalTipo').value;
             const index = parseInt(document.getElementById('modalIndex').value);
 
             if (tipo === 'alumno') {
-                const nuevo = {
-                    id: document.getElementById('f_id').value,
+                const payload = {
                     nombre: document.getElementById('f_nombre').value.trim(),
                     apellido: document.getElementById('f_apellido').value.trim(),
                     dni: document.getElementById('f_dni').value.trim(),
-                    celular: document.getElementById('f_celular').value.trim(),
-                    ano: document.getElementById('f_ano').value.trim(),
+                    telefono: document.getElementById('f_celular').value.trim(),
+                    anio: document.getElementById('f_ano').value.trim(),
                     division: document.getElementById('f_division').value.trim(),
-                    estado: index === -1 ? 'Activo' : dbAlumnos[index].estado
+                    rol: 'alumno',
+                    estado: index === -1 ? 'Activo' : (dbAlumnos[index].estado || 'Activo')
                 };
-                if (index === -1) dbAlumnos.push(nuevo); else dbAlumnos[index] = nuevo;
+
+                let res;
+                if (index === -1) {
+                    payload.id = crypto.randomUUID();
+                    res = await sb.from('perfiles').insert([payload]);
+                } else {
+                    res = await sb.from('perfiles').update(payload).eq('id', dbAlumnos[index].id);
+                }
+
+                if (res.error) {
+                    console.error('Error al guardar alumno:', res.error.message);
+                    return;
+                }
+
+                cerrarModal();
+                await cargarAlumnosSupabase();
+                return;
             } else if (tipo === 'ano') {
                 const nuevo = {
                     id: document.getElementById('f_id').value,
@@ -365,14 +406,14 @@
             if (tipo === 'alumno') {
                 const al = dbAlumnos[index];
                 contenido.innerHTML = `
-                    <p><strong>ID:</strong> #${al.id}</p>
-                    <p><strong>Nombre:</strong> ${al.nombre}</p>
-                    <p><strong>Apellido:</strong> ${al.apellido}</p>
-                    <p><strong>DNI:</strong> ${al.dni}</p>
-                    <p><strong>Celular:</strong> ${al.celular}</p>
-                    <p><strong>Año:</strong> ${al.ano}</p>
-                    <p><strong>División:</strong> ${al.division}</p>
-                    <p><strong>Estado:</strong> ${al.estado}</p>
+                    <p><strong>ID:</strong> ${al.id}</p>
+                    <p><strong>Nombre:</strong> ${al.nombre || ''}</p>
+                    <p><strong>Apellido:</strong> ${al.apellido || ''}</p>
+                    <p><strong>DNI:</strong> ${al.dni || ''}</p>
+                    <p><strong>Celular:</strong> ${al.telefono || al.celular || ''}</p>
+                    <p><strong>Año:</strong> ${al.anio || al.ano || ''}</p>
+                    <p><strong>División:</strong> ${al.division || ''}</p>
+                    <p><strong>Estado:</strong> ${al.estado || 'Activo'}</p>
                 `;
             } else if (tipo === 'ano') {
                 const an = dbAnos[index];
@@ -391,9 +432,17 @@
             }
         }
 
-        function toggleEstado(tipo, index) {
+        async function toggleEstado(tipo, index) {
             if (tipo === 'alumno') {
-                dbAlumnos[index].estado = dbAlumnos[index].estado === 'Activo' ? 'Inactivo' : 'Activo';
+                const al = dbAlumnos[index];
+                const nuevoEstado = (al.estado || 'Activo') === 'Activo' ? 'Inactivo' : 'Activo';
+                const { error } = await sb.from('perfiles').update({ estado: nuevoEstado }).eq('id', al.id);
+                if (error) {
+                    console.error('Error al cambiar estado:', error.message);
+                    return;
+                }
+                await cargarAlumnosSupabase();
+                return;
             } else if (tipo === 'ano') {
                 dbAnos[index].estado = dbAnos[index].estado === 'Activo' ? 'Inactivo' : 'Activo';
             } else if (tipo === 'division') {

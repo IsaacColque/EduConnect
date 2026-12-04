@@ -145,19 +145,26 @@
         </div>
     </div>
 
+    <!-- Scripts -->
+     
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
-        let dbPreceptores = JSON.parse(localStorage.getItem('edu_preceptores')) || [
-            { id: 1, nombre: 'Laura', apellido: 'Gómez', dni: '31987654', celular: '3825678910', turno: 'Mañana', curso: '5° AÑO - 1° DIVISIÓN', estado: 'Activo' },
-            { id: 2, nombre: 'Marcos', apellido: 'Pereyra', dni: '33456123', celular: '3825441122', turno: 'Tarde', curso: '4° AÑO - 2° DIVISIÓN', estado: 'Activo' }
-        ];
+        const SUPABASE_URL = 'https://fudtngwtdvziowrbamyp.supabase.co';
+
+        const SUPABASE_ANON_KEY = 'sb_publishable_PStPebFMSazini9S3539ng_D6bT3Dj0';
+
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let dbPreceptores = [];
 
         let dbCursosAsignados = JSON.parse(localStorage.getItem('edu_cursos_asignados')) || [
             { id: 1, preceptor: 'Laura Gómez', curso: '5° AÑO - 1° DIVISIÓN', turno: 'Mañana', estado: 'Activo' },
             { id: 2, preceptor: 'Marcos Pereyra', curso: '4° AÑO - 2° DIVISIÓN', turno: 'Tarde', estado: 'Activo' }
         ];
 
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
             renderizarTablas();
+            await cargarPreceptoresSupabase();
 
             const menuBtn = document.getElementById('menu-btn');
             const sidebar = document.getElementById('sidebar');
@@ -167,6 +174,30 @@
                 });
             }
         });
+
+        async function cargarPreceptoresSupabase() {
+            const { data, error } = await sb
+                .from('perfiles')
+                .select('*')
+                .eq('rol', 'preceptor')
+                .order('fecha_registro', { ascending: true });
+
+            if (error) {
+                console.error('Error al cargar preceptores:', error.message);
+                return;
+            }
+
+            dbPreceptores = data || [];
+            renderizarTablas();
+        }
+
+        function obtenerTurnoPreceptor(p) {
+            return p.turno || p.division || '-';
+        }
+
+        function obtenerCursoPreceptor(p) {
+            return p.curso || p.anio || '-';
+        }
 
         function cambiarPestanaPreceptor(pestana, evt) {
             document.querySelectorAll('.tabs-container .tab-link').forEach(btn => btn.classList.remove('active'));
@@ -184,22 +215,28 @@
             const tbodyPreceptores = document.getElementById('tablaPreceptoresBody');
             tbodyPreceptores.innerHTML = '';
             dbPreceptores.forEach((p, i) => {
+                const celularMostrado = p.telefono || p.celular || '-';
+                const turnoMostrado = obtenerTurnoPreceptor(p);
+                const cursoMostrado = obtenerCursoPreceptor(p);
+                const estadoMostrado = p.estado || 'Activo';
+                const idCorto = String(p.id || i + 1).slice(0, 6);
+
                 tbodyPreceptores.innerHTML += `
                     <tr>
-                        <td>#${p.id}</td>
-                        <td>${p.nombre}</td>
-                        <td>${p.apellido}</td>
-                        <td>${p.dni}</td>
-                        <td>${p.celular}</td>
-                        <td>${p.turno}</td>
-                        <td><span class="badge-info">${p.curso}</span></td>
-                        <td><span class="${p.estado === 'Activo' ? 'status-active' : 'status-inactive'}">${p.estado}</span></td>
+                        <td>#${idCorto}</td>
+                        <td>${p.nombre || ''}</td>
+                        <td>${p.apellido || ''}</td>
+                        <td>${p.dni || ''}</td>
+                        <td>${celularMostrado}</td>
+                        <td>${turnoMostrado}</td>
+                        <td><span class="badge-info">${cursoMostrado}</span></td>
+                        <td><span class="${estadoMostrado === 'Activo' ? 'status-active' : 'status-inactive'}">${estadoMostrado}</span></td>
                         <td>
                             <div class="action-buttons">
                                 <button type="button" class="btn-action btn-ver" onclick="verRegistro('preceptor', ${i})">Ver</button>
                                 <button type="button" class="btn-action btn-editar" onclick="abrirModal('preceptor', ${i})">Editar</button>
                                 <button type="button" class="btn-action btn-desactivar" onclick="toggleEstado('preceptor', ${i})">
-                                    ${p.estado === 'Activo' ? 'Desactivar' : 'Activar'}
+                                    ${estadoMostrado === 'Activo' ? 'Desactivar' : 'Activar'}
                                 </button>
                             </div>
                         </td>
@@ -228,7 +265,6 @@
                     </tr>`;
             });
 
-            localStorage.setItem('edu_preceptores', JSON.stringify(dbPreceptores));
             localStorage.setItem('edu_cursos_asignados', JSON.stringify(dbCursosAsignados));
         }
 
@@ -244,16 +280,15 @@
                 document.getElementById('modalTitle').textContent = index === -1 ? 'Agregar Preceptor' : 'Editar Preceptor';
                 const item = index !== -1
                     ? dbPreceptores[index]
-                    : { id: dbPreceptores.length + 1, nombre: '', apellido: '', dni: '', celular: '', turno: 'Mañana', curso: '' };
+                    : { nombre: '', apellido: '', dni: '', telefono: '', turno: 'Mañana', curso: '' };
 
                 container.innerHTML = `
-                    <div class="form-group-modal"><label>ID</label><input type="number" id="p_id" value="${item.id}" required></div>
-                    <div class="form-group-modal"><label>Nombre</label><input type="text" id="p_nombre" value="${item.nombre}" required></div>
-                    <div class="form-group-modal"><label>Apellido</label><input type="text" id="p_apellido" value="${item.apellido}" required></div>
-                    <div class="form-group-modal"><label>DNI</label><input type="text" id="p_dni" value="${item.dni}" required></div>
-                    <div class="form-group-modal"><label>Celular</label><input type="text" id="p_celular" value="${item.celular}" required></div>
-                    <div class="form-group-modal"><label>Turno</label><input type="text" id="p_turno" value="${item.turno}" placeholder="Ej: Mañana o Tarde" required></div>
-                    <div class="form-group-modal"><label>Curso a Cargo</label><input type="text" id="p_curso" value="${item.curso}" placeholder="Ej: 5° AÑO - 1° DIVISIÓN" required></div>
+                    <div class="form-group-modal"><label>Nombre</label><input type="text" id="p_nombre" value="${item.nombre || ''}" required></div>
+                    <div class="form-group-modal"><label>Apellido</label><input type="text" id="p_apellido" value="${item.apellido || ''}" required></div>
+                    <div class="form-group-modal"><label>DNI</label><input type="text" id="p_dni" value="${item.dni || ''}" required></div>
+                    <div class="form-group-modal"><label>Celular</label><input type="text" id="p_celular" value="${item.telefono || item.celular || ''}" required></div>
+                    <div class="form-group-modal"><label>Turno</label><input type="text" id="p_turno" value="${item.turno || item.division || 'Mañana'}" placeholder="Ej: Mañana o Tarde" required></div>
+                    <div class="form-group-modal"><label>Curso a Cargo</label><input type="text" id="p_curso" value="${item.curso || item.anio || ''}" placeholder="Ej: 5° AÑO - 1° DIVISIÓN" required></div>
                 `;
             } else if (tipo === 'curso') {
                 document.getElementById('modalTitle').textContent = index === -1 ? 'Asignar Curso' : 'Editar Curso Asignado';
@@ -270,23 +305,42 @@
             }
         }
 
-        function guardarRegistroModal(event) {
+        async function guardarRegistroModal(event) {
             event.preventDefault();
             const tipo = document.getElementById('modalTipo').value;
             const index = parseInt(document.getElementById('modalIndex').value);
 
             if (tipo === 'preceptor') {
-                const registro = {
-                    id: document.getElementById('p_id').value,
+                const turnoVal = document.getElementById('p_turno').value.trim();
+                const cursoVal = document.getElementById('p_curso').value.trim();
+
+                const payload = {
                     nombre: document.getElementById('p_nombre').value.trim(),
                     apellido: document.getElementById('p_apellido').value.trim(),
                     dni: document.getElementById('p_dni').value.trim(),
-                    celular: document.getElementById('p_celular').value.trim(),
-                    turno: document.getElementById('p_turno').value.trim(),
-                    curso: document.getElementById('p_curso').value.trim(),
-                    estado: index === -1 ? 'Activo' : dbPreceptores[index].estado
+                    telefono: document.getElementById('p_celular').value.trim(),
+                    division: turnoVal,
+                    anio: cursoVal,
+                    rol: 'preceptor',
+                    estado: index === -1 ? 'Activo' : (dbPreceptores[index].estado || 'Activo')
                 };
-                if (index === -1) dbPreceptores.push(registro); else dbPreceptores[index] = registro;
+
+                let res;
+                if (index === -1) {
+                    payload.id = crypto.randomUUID();
+                    res = await sb.from('perfiles').insert([payload]);
+                } else {
+                    res = await sb.from('perfiles').update(payload).eq('id', dbPreceptores[index].id);
+                }
+
+                if (res.error) {
+                    console.error('Error al guardar preceptor:', res.error.message);
+                    return;
+                }
+
+                cerrarModal();
+                await cargarPreceptoresSupabase();
+                return;
             } else if (tipo === 'curso') {
                 const registro = {
                     id: document.getElementById('c_id').value,
@@ -307,14 +361,14 @@
             if (tipo === 'preceptor') {
                 const p = dbPreceptores[index];
                 contenido.innerHTML = `
-                    <p><strong>ID:</strong> #${p.id}</p>
-                    <p><strong>Nombre:</strong> ${p.nombre}</p>
-                    <p><strong>Apellido:</strong> ${p.apellido}</p>
-                    <p><strong>DNI:</strong> ${p.dni}</p>
-                    <p><strong>Celular:</strong> ${p.celular}</p>
-                    <p><strong>Turno:</strong> ${p.turno}</p>
-                    <p><strong>Curso a Cargo:</strong> ${p.curso}</p>
-                    <p><strong>Estado:</strong> ${p.estado}</p>
+                    <p><strong>ID:</strong> ${p.id}</p>
+                    <p><strong>Nombre:</strong> ${p.nombre || ''}</p>
+                    <p><strong>Apellido:</strong> ${p.apellido || ''}</p>
+                    <p><strong>DNI:</strong> ${p.dni || ''}</p>
+                    <p><strong>Celular:</strong> ${p.telefono || p.celular || ''}</p>
+                    <p><strong>Turno:</strong> ${obtenerTurnoPreceptor(p)}</p>
+                    <p><strong>Curso a Cargo:</strong> ${obtenerCursoPreceptor(p)}</p>
+                    <p><strong>Estado:</strong> ${p.estado || 'Activo'}</p>
                 `;
             } else if (tipo === 'curso') {
                 const c = dbCursosAsignados[index];
@@ -329,9 +383,17 @@
             document.getElementById('modalVer').style.display = 'flex';
         }
 
-        function toggleEstado(tipo, index) {
+        async function toggleEstado(tipo, index) {
             if (tipo === 'preceptor') {
-                dbPreceptores[index].estado = dbPreceptores[index].estado === 'Activo' ? 'Inactivo' : 'Activo';
+                const p = dbPreceptores[index];
+                const nuevoEstado = (p.estado || 'Activo') === 'Activo' ? 'Inactivo' : 'Activo';
+                const { error } = await sb.from('perfiles').update({ estado: nuevoEstado }).eq('id', p.id);
+                if (error) {
+                    console.error('Error al cambiar estado:', error.message);
+                    return;
+                }
+                await cargarPreceptoresSupabase();
+                return;
             } else if (tipo === 'curso') {
                 dbCursosAsignados[index].estado = dbCursosAsignados[index].estado === 'Activo' ? 'Inactivo' : 'Activo';
             }

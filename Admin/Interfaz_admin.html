@@ -19,7 +19,7 @@
         </div>
 
         <nav class="nav-menu">
-            <a href="Gestion_de_Usuarios.html" class="nav-item active">
+            <a href="Interfaz_admin.html" class="nav-item active">
                 <i class="fas fa-database"></i> Gestión de Usuarios
             </a>
             <a href="Gestion_de_Alumnos.html" class="nav-item">
@@ -57,14 +57,13 @@
         <!-- PESTAÑAS -->
         <div class="tabs-container">
             <a href="#" class="tab-link active">Usuarios Activos</a>
-        
         </div>
 
         <!-- TARJETA CON TABLA -->
         <section class="data-card">
             <div class="card-header-flex">
                 <h3 class="card-title">Gestión de Usuarios</h3>
-                <button class="btn-primary-custom" onclick="abrirModal()">
+                <button type="button" class="btn-primary-custom" onclick="abrirModal()">
                     <i class="fas fa-plus"></i> Agregar Usuario
                 </button>
             </div>
@@ -111,9 +110,10 @@
                 <div class="form-group-modal">
                     <label for="f_role">Rol del Usuario</label>
                     <select id="f_role">
-                        <option value="Maestro">Maestro</option>
-                        <option value="Preceptor">Preceptor</option>
-                        <option value="Administrador">Administrador</option>
+                        <option value="maestro">Maestro</option>
+                        <option value="preceptor">Preceptor</option>
+                        <option value="alumno">Alumno</option>
+                        <option value="admin">Administrador</option>
                     </select>
                 </div>
 
@@ -136,15 +136,18 @@
     </div>
 
     <!-- SCRIPTS -->
-    <script>
-        let dbUsuarios = JSON.parse(localStorage.getItem('edu_usuarios')) || [
-            { id: 1, nombre: 'Carlos Mendoza', email: 'carlos.mendoza@gmail.com', rol: 'Maestro', acceso: 'Hoy, 10:45hs', estado: 'Activo' },
-            { id: 2, nombre: 'Laura Gómez', email: 'lauragomez.edu@gmail.com', rol: 'Preceptor', acceso: 'Ayer, 18:20hs', estado: 'Activo' },
-            { id: 3, nombre: 'David Andacaba', email: 'david.andacaba@gmail.com', rol: 'Maestro', acceso: '02/12/2026', estado: 'Activo' }
-        ];
 
-        document.addEventListener('DOMContentLoaded', () => {
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+         const SUPABASE_URL = 'https://fudtngwtdvziowrbamyp.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_PStPebFMSazini9S3539ng_D6bT3Dj0';
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let dbUsuarios = [];
+
+        document.addEventListener('DOMContentLoaded', async () => {
             renderizarTabla();
+            await cargarUsuariosSupabase();
 
             const menuBtn = document.getElementById('menu-btn');
             const sidebar = document.getElementById('sidebar');
@@ -155,32 +158,75 @@
             }
         });
 
+        async function cargarUsuariosSupabase() {
+            const { data, error } = await sb
+                .from('perfiles')
+                .select('*')
+                .order('fecha_registro', { ascending: true });
+
+            if (error) {
+                console.error('Error al cargar usuarios:', error.message);
+                return;
+            }
+
+            dbUsuarios = data || [];
+            renderizarTabla();
+        }
+
+        function formatearRol(rol) {
+            if (!rol) return 'Sin rol';
+            const mapa = {
+                maestro: 'Maestro',
+                preceptor: 'Preceptor',
+                alumno: 'Alumno',
+                admin: 'Administrador'
+            };
+            return mapa[rol.toLowerCase()] || rol;
+        }
+
+        function formatearAcceso(usr) {
+            if (usr.acceso) return usr.acceso;
+            if (!usr.fecha_registro) return 'Registrado';
+            const fecha = new Date(usr.fecha_registro);
+            if (Number.isNaN(fecha.getTime())) return 'Registrado';
+            return fecha.toLocaleDateString('es-AR');
+        }
+
+        function separarNombreApellido(nombreCompleto) {
+            const partes = nombreCompleto.trim().split(/\s+/);
+            const nombre = partes.shift() || '';
+            const apellido = partes.join(' ');
+            return { nombre, apellido };
+        }
+
         function renderizarTabla() {
             const tbody = document.getElementById('tablaUsuariosBody');
             tbody.innerHTML = '';
 
             dbUsuarios.forEach((usr, i) => {
+                const nombreCompleto = `${usr.nombre || ''} ${usr.apellido || ''}`.trim() || usr.email || 'Usuario';
+                const estadoMostrado = usr.estado || 'Activo';
+                const idCorto = String(usr.id || i + 1).slice(0, 6);
+
                 tbody.innerHTML += `
                     <tr>
-                        <td>#${usr.id}</td>
-                        <td><strong>${usr.nombre}</strong></td>
-                        <td>${usr.email}</td>
-                        <td><span class="badge-rol">${usr.rol}</span></td>
-                        <td>${usr.acceso}</td>
-                        <td><span class="${usr.estado === 'Activo' ? 'status-active' : 'status-inactive'}">${usr.estado}</span></td>
+                        <td>#${idCorto}</td>
+                        <td><strong>${nombreCompleto}</strong></td>
+                        <td>${usr.email || ''}</td>
+                        <td><span class="badge-rol">${formatearRol(usr.rol)}</span></td>
+                        <td>${formatearAcceso(usr)}</td>
+                        <td><span class="${estadoMostrado === 'Activo' ? 'status-active' : 'status-inactive'}">${estadoMostrado}</span></td>
                         <td>
                             <div class="action-buttons">
                                 <button type="button" class="btn-action btn-ver" onclick="editarUsuario(${i})">Editar</button>
                                 <button type="button" class="btn-action btn-desactivar" onclick="toggleEstado(${i})">
-                                    ${usr.estado === 'Activo' ? 'Desactivar' : 'Activar'}
+                                    ${estadoMostrado === 'Activo' ? 'Desactivar' : 'Activar'}
                                 </button>
                             </div>
                         </td>
                     </tr>
                 `;
             });
-
-            localStorage.setItem('edu_usuarios', JSON.stringify(dbUsuarios));
         }
 
         function abrirModal() {
@@ -189,20 +235,23 @@
             document.getElementById('userIndex').value = -1;
             document.getElementById('f_name').value = '';
             document.getElementById('f_email').value = '';
-            document.getElementById('f_role').value = 'Maestro';
-            document.getElementById('f_password').placeholder = 'Contraseña requerida';
-            document.getElementById('f_password').required = true;
+            document.getElementById('f_role').value = 'maestro';
+            document.getElementById('f_password').placeholder = 'Contraseña (opcional en perfil)';
+            document.getElementById('f_password').required = false;
+            document.getElementById('f_password').value = '';
         }
 
         function editarUsuario(index) {
             const usr = dbUsuarios[index];
+            const nombreCompleto = `${usr.nombre || ''} ${usr.apellido || ''}`.trim();
+
             document.getElementById('modalUsuario').style.display = 'flex';
             document.getElementById('modalTitle').textContent = 'Modificar Usuario';
             document.getElementById('userIndex').value = index;
 
-            document.getElementById('f_name').value = usr.nombre;
-            document.getElementById('f_email').value = usr.email;
-            document.getElementById('f_role').value = usr.rol;
+            document.getElementById('f_name').value = nombreCompleto;
+            document.getElementById('f_email').value = usr.email || '';
+            document.getElementById('f_role').value = (usr.rol || 'maestro').toLowerCase();
             document.getElementById('f_password').placeholder = '•••••••• (Dejar vacío para no cambiar)';
             document.getElementById('f_password').required = false;
             document.getElementById('f_password').value = '';
@@ -212,59 +261,77 @@
             document.getElementById('modalUsuario').style.display = 'none';
         }
 
-        function guardarUsuario(event) {
+        async function guardarUsuario(event) {
             event.preventDefault();
             const index = parseInt(document.getElementById('userIndex').value);
 
-            const nombre = document.getElementById('f_name').value.trim();
+            const nombreCompleto = document.getElementById('f_name').value.trim();
+            const { nombre, apellido } = separarNombreApellido(nombreCompleto);
             const email = document.getElementById('f_email').value.trim();
             const rol = document.getElementById('f_role').value;
             const pass = document.getElementById('f_password').value;
 
+            const payload = {
+                nombre,
+                apellido,
+                email,
+                rol,
+                estado: index === -1 ? 'Activo' : (dbUsuarios[index].estado || 'Activo')
+            };
+
+            let res;
             if (index === -1) {
-                const nuevo = {
-                    id: dbUsuarios.length ? dbUsuarios[dbUsuarios.length - 1].id + 1 : 1,
-                    nombre,
-                    email,
-                    rol,
-                    acceso: 'Sin acceso',
-                    estado: 'Activo'
-                };
-                dbUsuarios.push(nuevo);
-                if (pass) {
+                payload.id = crypto.randomUUID();
+                res = await sb.from('perfiles').insert([payload]);
+                if (!res.error && pass) {
                     console.log(`Contraseña para nuevo usuario asignada: ${pass}`);
                 }
             } else {
-                dbUsuarios[index].nombre = nombre;
-                dbUsuarios[index].email = email;
-                dbUsuarios[index].rol = rol;
-                if (pass) {
-                    console.log(`Nueva contraseña para ${nombre} cambiada a: ${pass}`);
+                res = await sb.from('perfiles').update(payload).eq('id', dbUsuarios[index].id);
+                if (!res.error && pass) {
+                    console.log(`Nueva contraseña para ${nombreCompleto} cambiada a: ${pass}`);
                 }
             }
 
+            if (res.error) {
+                console.error('Error al guardar usuario:', res.error.message);
+                return;
+            }
+
             cerrarModal();
-            renderizarTabla();
+            await cargarUsuariosSupabase();
         }
 
-        function toggleEstado(index) {
-            dbUsuarios[index].estado = dbUsuarios[index].estado === 'Activo' ? 'Inactivo' : 'Activo';
-            renderizarTabla();
-        }
-    </script>
-    <script>function alternarVisibilidadPassword() {
-        const inputPass = document.getElementById('f_password');
-        const icono = document.getElementById('iconoOjoPassword');
+        async function toggleEstado(index) {
+            const usr = dbUsuarios[index];
+            const nuevoEstado = (usr.estado || 'Activo') === 'Activo' ? 'Inactivo' : 'Activo';
 
-        if (inputPass.type === 'password') {
-        inputPass.type = 'text';
-        icono.classList.remove('fa-eye');
-        icono.classList.add('fa-eye-slash');
-        } else {
-        inputPass.type = 'password';
-        icono.classList.remove('fa-eye-slash');
-        icono.classList.add('fa-eye');
+            const { error } = await sb
+                .from('perfiles')
+                .update({ estado: nuevoEstado })
+                .eq('id', usr.id);
+
+            if (error) {
+                console.error('Error al cambiar estado:', error.message);
+                return;
+            }
+
+            await cargarUsuariosSupabase();
         }
+
+        function alternarVisibilidadPassword() {
+            const inputPass = document.getElementById('f_password');
+            const icono = document.getElementById('iconoOjoPassword');
+
+            if (inputPass.type === 'password') {
+                inputPass.type = 'text';
+                icono.classList.remove('fa-eye');
+                icono.classList.add('fa-eye-slash');
+            } else {
+                inputPass.type = 'password';
+                icono.classList.remove('fa-eye-slash');
+                icono.classList.add('fa-eye');
+            }
         }
     </script>
 </body>

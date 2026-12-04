@@ -161,11 +161,14 @@
         </div>
     </div>
 
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
-        let dbMaestros = JSON.parse(localStorage.getItem('edu_maestros')) || [
-            { id: 1, nombre: 'Carlos', apellido: 'Mendoza', dni: '28456789', celular: '3825412345', materia: 'Programación II', estado: 'Activo' },
-            { id: 2, nombre: 'Elena', apellido: 'Soria', dni: '30112233', celular: '3825559876', materia: 'Base de Datos', estado: 'Activo' }
-        ];
+        const SUPABASE_URL = 'https://fudtngwtdvziowrbamyp.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_PStPebFMSazini9S3539ng_D6bT3Dj0';
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let dbMaestros = [];
 
         let dbMaterias = JSON.parse(localStorage.getItem('edu_materias')) || [
             { id: 1, nombre: 'Programación II', estado: 'Activo' },
@@ -177,8 +180,9 @@
             { id: 2, nombre: 'Miércoles - 10:15 a 12:15', estado: 'Activo' }
         ];
 
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
             renderizarTablas();
+            await cargarMaestrosSupabase();
 
             const menuBtn = document.getElementById('menu-btn');
             const sidebar = document.getElementById('sidebar');
@@ -188,6 +192,22 @@
                 });
             }
         });
+
+        async function cargarMaestrosSupabase() {
+            const { data, error } = await sb
+                .from('perfiles')
+                .select('*')
+                .eq('rol', 'maestro')
+                .order('fecha_registro', { ascending: true });
+
+            if (error) {
+                console.error('Error al cargar maestros:', error.message);
+                return;
+            }
+
+            dbMaestros = data || [];
+            renderizarTablas();
+        }
 
         function cambiarPestanaMaestro(pestana, evt) {
             document.querySelectorAll('.tabs-container .tab-link').forEach(btn => btn.classList.remove('active'));
@@ -207,21 +227,25 @@
             const tbodyMaestros = document.getElementById('tablaMaestrosBody');
             tbodyMaestros.innerHTML = '';
             dbMaestros.forEach((m, i) => {
+                const celularMostrado = m.telefono || m.celular || '-';
+                const estadoMostrado = m.estado || 'Activo';
+                const idCorto = String(m.id || i + 1).slice(0, 6);
+
                 tbodyMaestros.innerHTML += `
                     <tr>
-                        <td>#${m.id}</td>
-                        <td>${m.nombre}</td>
-                        <td>${m.apellido}</td>
-                        <td>${m.dni}</td>
-                        <td>${m.celular}</td>
-                        <td><span class="badge-info">${m.materia}</span></td>
-                        <td><span class="${m.estado === 'Activo' ? 'status-active' : 'status-inactive'}">${m.estado}</span></td>
+                        <td>#${idCorto}</td>
+                        <td>${m.nombre || ''}</td>
+                        <td>${m.apellido || ''}</td>
+                        <td>${m.dni || ''}</td>
+                        <td>${celularMostrado}</td>
+                        <td><span class="badge-info">${m.materia || ''}</span></td>
+                        <td><span class="${estadoMostrado === 'Activo' ? 'status-active' : 'status-inactive'}">${estadoMostrado}</span></td>
                         <td>
                             <div class="action-buttons">
                                 <button type="button" class="btn-action btn-ver" onclick="verRegistro('maestro', ${i})">Ver</button>
                                 <button type="button" class="btn-action btn-editar" onclick="abrirModal('maestro', ${i})">Editar</button>
                                 <button type="button" class="btn-action btn-desactivar" onclick="toggleEstado('maestro', ${i})">
-                                    ${m.estado === 'Activo' ? 'Desactivar' : 'Activar'}
+                                    ${estadoMostrado === 'Activo' ? 'Desactivar' : 'Activar'}
                                 </button>
                             </div>
                         </td>
@@ -268,7 +292,6 @@
                     </tr>`;
             });
 
-            localStorage.setItem('edu_maestros', JSON.stringify(dbMaestros));
             localStorage.setItem('edu_materias', JSON.stringify(dbMaterias));
             localStorage.setItem('edu_horarios', JSON.stringify(dbHorarios));
         }
@@ -285,15 +308,14 @@
                 document.getElementById('modalTitle').textContent = index === -1 ? 'Agregar Maestro' : 'Editar Maestro';
                 const item = index !== -1
                     ? dbMaestros[index]
-                    : { id: dbMaestros.length + 1, nombre: '', apellido: '', dni: '', celular: '', materia: '' };
+                    : { nombre: '', apellido: '', dni: '', telefono: '', materia: '' };
 
                 container.innerHTML = `
-                    <div class="form-group-modal"><label>ID</label><input type="number" id="m_id" value="${item.id}" required></div>
-                    <div class="form-group-modal"><label>Nombre</label><input type="text" id="m_nombre" value="${item.nombre}" required></div>
-                    <div class="form-group-modal"><label>Apellido</label><input type="text" id="m_apellido" value="${item.apellido}" required></div>
-                    <div class="form-group-modal"><label>DNI</label><input type="text" id="m_dni" value="${item.dni}" required></div>
-                    <div class="form-group-modal"><label>Celular</label><input type="text" id="m_celular" value="${item.celular}" required></div>
-                    <div class="form-group-modal"><label>Materia</label><input type="text" id="m_materia" value="${item.materia}" required></div>
+                    <div class="form-group-modal"><label>Nombre</label><input type="text" id="m_nombre" value="${item.nombre || ''}" required></div>
+                    <div class="form-group-modal"><label>Apellido</label><input type="text" id="m_apellido" value="${item.apellido || ''}" required></div>
+                    <div class="form-group-modal"><label>DNI</label><input type="text" id="m_dni" value="${item.dni || ''}" required></div>
+                    <div class="form-group-modal"><label>Celular</label><input type="text" id="m_celular" value="${item.telefono || item.celular || ''}" required></div>
+                    <div class="form-group-modal"><label>Materia</label><input type="text" id="m_materia" value="${item.materia || ''}" required></div>
                 `;
             } else if (tipo === 'materia') {
                 document.getElementById('modalTitle').textContent = index === -1 ? 'Agregar Materia' : 'Editar Materia';
@@ -314,22 +336,38 @@
             }
         }
 
-        function guardarRegistroModal(event) {
+        async function guardarRegistroModal(event) {
             event.preventDefault();
             const tipo = document.getElementById('modalTipo').value;
             const index = parseInt(document.getElementById('modalIndex').value);
 
             if (tipo === 'maestro') {
-                const registro = {
-                    id: document.getElementById('m_id').value,
+                const payload = {
                     nombre: document.getElementById('m_nombre').value.trim(),
                     apellido: document.getElementById('m_apellido').value.trim(),
                     dni: document.getElementById('m_dni').value.trim(),
-                    celular: document.getElementById('m_celular').value.trim(),
+                    telefono: document.getElementById('m_celular').value.trim(),
                     materia: document.getElementById('m_materia').value.trim(),
-                    estado: index === -1 ? 'Activo' : dbMaestros[index].estado
+                    rol: 'maestro',
+                    estado: index === -1 ? 'Activo' : (dbMaestros[index].estado || 'Activo')
                 };
-                if (index === -1) dbMaestros.push(registro); else dbMaestros[index] = registro;
+
+                let res;
+                if (index === -1) {
+                    payload.id = crypto.randomUUID();
+                    res = await sb.from('perfiles').insert([payload]);
+                } else {
+                    res = await sb.from('perfiles').update(payload).eq('id', dbMaestros[index].id);
+                }
+
+                if (res.error) {
+                    console.error('Error al guardar maestro:', res.error.message);
+                    return;
+                }
+
+                cerrarModal();
+                await cargarMaestrosSupabase();
+                return;
             } else if (tipo === 'materia') {
                 const registro = {
                     id: document.getElementById('mat_id').value,
@@ -355,13 +393,13 @@
             if (tipo === 'maestro') {
                 const m = dbMaestros[index];
                 contenido.innerHTML = `
-                    <p><strong>ID:</strong> #${m.id}</p>
-                    <p><strong>Nombre:</strong> ${m.nombre}</p>
-                    <p><strong>Apellido:</strong> ${m.apellido}</p>
-                    <p><strong>DNI:</strong> ${m.dni}</p>
-                    <p><strong>Celular:</strong> ${m.celular}</p>
-                    <p><strong>Materia:</strong> ${m.materia}</p>
-                    <p><strong>Estado:</strong> ${m.estado}</p>
+                    <p><strong>ID:</strong> ${m.id}</p>
+                    <p><strong>Nombre:</strong> ${m.nombre || ''}</p>
+                    <p><strong>Apellido:</strong> ${m.apellido || ''}</p>
+                    <p><strong>DNI:</strong> ${m.dni || ''}</p>
+                    <p><strong>Celular:</strong> ${m.telefono || m.celular || ''}</p>
+                    <p><strong>Materia:</strong> ${m.materia || ''}</p>
+                    <p><strong>Estado:</strong> ${m.estado || 'Activo'}</p>
                 `;
             } else if (tipo === 'materia') {
                 const mat = dbMaterias[index];
@@ -381,9 +419,17 @@
             document.getElementById('modalVer').style.display = 'flex';
         }
 
-        function toggleEstado(tipo, index) {
+        async function toggleEstado(tipo, index) {
             if (tipo === 'maestro') {
-                dbMaestros[index].estado = dbMaestros[index].estado === 'Activo' ? 'Inactivo' : 'Activo';
+                const m = dbMaestros[index];
+                const nuevoEstado = (m.estado || 'Activo') === 'Activo' ? 'Inactivo' : 'Activo';
+                const { error } = await sb.from('perfiles').update({ estado: nuevoEstado }).eq('id', m.id);
+                if (error) {
+                    console.error('Error al cambiar estado:', error.message);
+                    return;
+                }
+                await cargarMaestrosSupabase();
+                return;
             } else if (tipo === 'materia') {
                 dbMaterias[index].estado = dbMaterias[index].estado === 'Activo' ? 'Inactivo' : 'Activo';
             } else if (tipo === 'horario') {
