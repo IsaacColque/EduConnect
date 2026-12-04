@@ -71,6 +71,10 @@
                     placeholder="••••••"
                     required
                     autocomplete="new-password">
+                    <button type="button" 
+                    id="togglePassword" 
+                    aria-label="Mostrar u ocultar contraseña" 
+                    style="background: none; border: none; cursor: pointer;">👁️</button>
             </div>
 
 
@@ -145,7 +149,7 @@
 
             </button>
 
-
+            
             <!-- Iniciar sesión -->
             <p class="link-text">
                 ¿Ya tienes una cuenta?
@@ -301,6 +305,12 @@
 
         });
 
+    </script>
+    <script>
+     document.getElementById('togglePassword').addEventListener('click', () => {
+     const input = document.getElementById('password');
+     input.type = input.type === 'password' ? 'text' : 'password';
+     }); 
     </script>
     <script src="crear_cuenta.js"></script>
 
