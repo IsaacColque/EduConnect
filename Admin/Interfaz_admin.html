@@ -11,9 +11,7 @@
 </head>
 <body>
 
-    <!-- SIDEBAR (IGUAL AL DE MAESTROS / PRECEPTORES) -->
     <aside class="sidebar" id="sidebar">
-        
         <div class="logo-container">
             <img src="../imagenes/Estilos3/LogoEduConnect.jpeg" class="logo" alt="Logo de EduConnect">
         </div>
@@ -40,10 +38,7 @@
         </div>
     </aside>
 
-    <!-- CONTENIDO PRINCIPAL -->
     <main class="main-wrapper">
-
-        <!-- BARRA SUPERIOR -->
         <header class="topbar">
             <div class="topbar-left">
                 <i class="fas fa-bars" id="menu-btn" style="color: #64748b; cursor: pointer;"></i>
@@ -54,12 +49,10 @@
             </div>
         </header>
 
-        <!-- PESTAÑAS -->
         <div class="tabs-container">
             <a href="#" class="tab-link active">Usuarios Activos</a>
         </div>
 
-        <!-- TARJETA CON TABLA -->
         <section class="data-card">
             <div class="card-header-flex">
                 <h3 class="card-title">Gestión de Usuarios</h3>
@@ -81,16 +74,12 @@
                             <th>ACCIONES</th>
                         </tr>
                     </thead>
-                    <tbody id="tablaUsuariosBody">
-                        <!-- Los datos se renderizan dinámicamente -->
-                    </tbody>
+                    <tbody id="tablaUsuariosBody"></tbody>
                 </table>
             </div>
         </section>
-
     </main>
 
-    <!-- MODAL DE USUARIOS (CREAR / EDITAR) -->
     <div id="modalUsuario" class="modal-overlay" style="display: none;">
         <div class="modal-box">
             <h3 id="modalTitle">Modificar Usuario</h3>
@@ -110,9 +99,9 @@
                 <div class="form-group-modal">
                     <label for="f_role">Rol del Usuario</label>
                     <select id="f_role">
-                        <option value="maestro">Maestro</option>
+                        <option value="profesor">Profesor</option>
                         <option value="preceptor">Preceptor</option>
-                        <option value="alumno">Alumno</option>
+                        <option value="estudiante">Estudiante</option>
                         <option value="admin">Administrador</option>
                     </select>
                 </div>
@@ -135,11 +124,9 @@
         </div>
     </div>
 
-    <!-- SCRIPTS -->
-
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
-         const SUPABASE_URL = 'https://fudtngwtdvziowrbamyp.supabase.co';
+        const SUPABASE_URL = 'https://fudtngwtdvziowrbamyp.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_PStPebFMSazini9S3539ng_D6bT3Dj0';
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -176,9 +163,11 @@
         function formatearRol(rol) {
             if (!rol) return 'Sin rol';
             const mapa = {
-                maestro: 'Maestro',
+                profesor: 'Profesor',
+                maestro: 'Profesor',
                 preceptor: 'Preceptor',
-                alumno: 'Alumno',
+                estudiante: 'Estudiante',
+                alumno: 'Estudiante',
                 admin: 'Administrador'
             };
             return mapa[rol.toLowerCase()] || rol;
@@ -235,8 +224,8 @@
             document.getElementById('userIndex').value = -1;
             document.getElementById('f_name').value = '';
             document.getElementById('f_email').value = '';
-            document.getElementById('f_role').value = 'maestro';
-            document.getElementById('f_password').placeholder = 'Contraseña (opcional en perfil)';
+            document.getElementById('f_role').value = 'profesor';
+            document.getElementById('f_password').placeholder = 'Contraseña (mín. 6 caracteres)';
             document.getElementById('f_password').required = false;
             document.getElementById('f_password').value = '';
         }
@@ -244,6 +233,7 @@
         function editarUsuario(index) {
             const usr = dbUsuarios[index];
             const nombreCompleto = `${usr.nombre || ''} ${usr.apellido || ''}`.trim();
+            const rolActual = (usr.rol || 'profesor').toLowerCase();
 
             document.getElementById('modalUsuario').style.display = 'flex';
             document.getElementById('modalTitle').textContent = 'Modificar Usuario';
@@ -251,7 +241,8 @@
 
             document.getElementById('f_name').value = nombreCompleto;
             document.getElementById('f_email').value = usr.email || '';
-            document.getElementById('f_role').value = (usr.rol || 'maestro').toLowerCase();
+            document.getElementById('f_role').value =
+                rolActual === 'alumno' ? 'estudiante' : (rolActual === 'maestro' ? 'profesor' : rolActual);
             document.getElementById('f_password').placeholder = '•••••••• (Dejar vacío para no cambiar)';
             document.getElementById('f_password').required = false;
             document.getElementById('f_password').value = '';
@@ -259,6 +250,28 @@
 
         function cerrarModal() {
             document.getElementById('modalUsuario').style.display = 'none';
+        }
+
+        async function actualizarPasswordEnAuth(userId, newPassword) {
+            const { data: { session } } = await sb.auth.getSession();
+
+            const resp = await fetch(`${SUPABASE_URL}/functions/v1/admin-update-password`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${session?.access_token || ''}`,
+                    'apikey': SUPABASE_ANON_KEY
+                },
+                body: JSON.stringify({
+                    userId: userId,
+                    password: newPassword
+                })
+            });
+
+            const data = await resp.json();
+            if (!resp.ok) {
+                throw new Error(data.error || 'No se pudo actualizar la contraseña');
+            }
         }
 
         async function guardarUsuario(event) {
@@ -283,19 +296,25 @@
             if (index === -1) {
                 payload.id = crypto.randomUUID();
                 res = await sb.from('perfiles').insert([payload]);
-                if (!res.error && pass) {
-                    console.log(`Contraseña para nuevo usuario asignada: ${pass}`);
-                }
             } else {
                 res = await sb.from('perfiles').update(payload).eq('id', dbUsuarios[index].id);
-                if (!res.error && pass) {
-                    console.log(`Nueva contraseña para ${nombreCompleto} cambiada a: ${pass}`);
-                }
             }
 
             if (res.error) {
                 console.error('Error al guardar usuario:', res.error.message);
+                alert('Error al guardar en perfiles: ' + res.error.message);
                 return;
+            }
+
+            if (index !== -1 && pass) {
+                try {
+                    await actualizarPasswordEnAuth(dbUsuarios[index].id, pass);
+                    alert('Usuario y contraseña actualizados correctamente.');
+                } catch (err) {
+                    console.error('Error al cambiar contraseña:', err);
+                    alert('El perfil se guardó, pero falló el cambio de contraseña: ' + err.message);
+                    return;
+                }
             }
 
             cerrarModal();
