@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduConnect - Gestión de Alumnos</title>
+    <link rel="icon" type="image/png" href="../imagenes/icono4.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/admin_panel.css">
+</head>
+<body>
+
+    <!-- SIDEBAR (IGUAL AL DE MAESTROS / PRECEPTOR) -->
+    <aside class="sidebar" id="sidebar">
+        <div class="logo-container">
+            <img src="../imagenes/Estilos3/LogoEduConnect.jpeg" class="logo" alt="Logo de EduConnect">
+        </div>
+
+        <nav class="nav-menu">
+            <a href="Interfaz_admin.html" class="nav-item">
+                <i class="fas fa-database"></i> Gestión de Usuarios
+            </a>
+
+            <a href="Gestion_de_Alumnos.html" class="nav-item active">
+                <i class="fas fa-database"></i> Gestión de Alumnos
+            </a>
+
+            <a href="Gestion_de_Maestros.html" class="nav-item">
+                <i class="fas fa-database"></i> Gestión de Maestros
+            </a>
+
+            <a href="Gestion_de_Preceptor.html" class="nav-item">
+                <i class="fas fa-database"></i> Gestión de Preceptores
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="../iniciar_sesion.html" class="nav-item">
+                <i class="fas fa-sign-out-alt"></i> Cerrar sesión
+            </a>
+        </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-wrapper">
+
+        <!-- BARRA SUPERIOR -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <i class="fas fa-bars" id="menu-btn" style="color: #64748b; cursor: pointer;"></i>
+                <h2 class="topbar-title">Base de Datos</h2>
+            </div>
+            <div class="admin-badge">
+                <i class="fas fa-user-cog"></i> Administrador
+            </div>
+        </header>
+
+        <!-- PESTAÑAS DE NAVEGACIÓN -->
+        <div class="tabs-container">
+            <button type="button" class="tab-link active" style="background:none; border-top:none; border-left:none; border-right:none; cursor:pointer;" onclick="cambiarPestaña('alumnos', event)">Alumnos</button>
+            <button type="button" class="tab-link" style="background:none; border-top:none; border-left:none; border-right:none; cursor:pointer;" onclick="cambiarPestaña('anos', event)">Años</button>
+            <button type="button" class="tab-link" style="background:none; border-top:none; border-left:none; border-right:none; cursor:pointer;" onclick="cambiarPestaña('divisiones', event)">Divisiones</button>
+        </div>
+
+        <!-- SECCIÓN ALUMNOS -->
+        <section id="seccion-alumnos" class="data-card tab-content active">
+            <div class="card-header-flex">
+                <h3 class="card-title">Gestión de Alumnos</h3>
+                <button type="button" class="btn-primary-custom" onclick="abrirModal('alumno')">
+                    <i class="fas fa-plus"></i> Agregar Alumno
+                </button>
+            </div>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>NOMBRE</th>
+                            <th>APELLIDO</th>
+                            <th>DNI</th>
+                            <th>CELULAR</th>
+                            <th>AÑO</th>
+                            <th>DIVISIÓN</th>
+                            <th>ESTADO</th>
+                            <th>ACCIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaAlumnosBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECCIÓN AÑOS -->
+        <section id="seccion-anos" class="data-card tab-content" style="display:none;">
+            <div class="card-header-flex">
+                <h3 class="card-title">Gestión de Años</h3>
+                <button type="button" class="btn-primary-custom" onclick="abrirModal('ano')">
+                    <i class="fas fa-plus"></i> Agregar Año
+                </button>
+            </div>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>NOMBRE DEL AÑO</th>
+                            <th>ESTADO</th>
+                            <th>ACCIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaAnosBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECCIÓN DIVISIONES -->
+        <section id="seccion-divisiones" class="data-card tab-content" style="display:none;">
+            <div class="card-header-flex">
+                <h3 class="card-title">Gestión de Divisiones</h3>
+                <button type="button" class="btn-primary-custom" onclick="abrirModal('division')">
+                    <i class="fas fa-plus"></i> Agregar División
+                </button>
+            </div>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>NOMBRE DE LA DIVISIÓN</th>
+                            <th>ESTADO</th>
+                            <th>ACCIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaDivisionesBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal Dinámico Formulario -->
+    <div id="modalForm" class="modal-overlay" style="display:none;">
+        <div class="modal-box">
+            <h3 id="modalTitle">Registrar</h3>
+            <form id="dinamicForm" onsubmit="guardarRegistroModal(event)">
+                <input type="hidden" id="modalTipo">
+                <input type="hidden" id="modalIndex" value="-1">
+                <div id="modalFields"></div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-save">Guardar</button>
+                    <button type="button" class="btn-cancel" onclick="cerrarModal()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Ver Información -->
+    <div id="modalVer" class="modal-overlay" style="display:none;">
+        <div class="modal-box">
+            <h3>Detalle del Registro</h3>
+            <div id="verContenido" class="ver-detalle"></div>
+            <div class="form-actions">
+                <button type="button" class="btn-cancel" onclick="cerrarVer()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let dbAlumnos = JSON.parse(localStorage.getItem('edu_alumnos')) || [
+            { id: 1, nombre: 'David', apellido: 'Andacaba', dni: '46123456', celular: '3825554433', ano: '5° AÑO', division: '1° DIVISION', estado: 'Activo' }
+        ];
+
+        let dbAnos = JSON.parse(localStorage.getItem('edu_anos')) || [
+            { id: 1, nombre: '1° AÑO', estado: 'Activo' },
+            { id: 2, nombre: '2° AÑO', estado: 'Activo' },
+            { id: 3, nombre: '3° AÑO', estado: 'Activo' },
+            { id: 4, nombre: '4° AÑO', estado: 'Activo' },
+            { id: 5, nombre: '5° AÑO', estado: 'Activo' },
+            { id: 6, nombre: '6° AÑO', estado: 'Activo' }
+        ];
+
+        let dbDivisiones = JSON.parse(localStorage.getItem('edu_divisiones')) || [
+            { id: 1, nombre: '1° DIVISION', estado: 'Activo' },
+            { id: 2, nombre: '2° DIVISION', estado: 'Activo' }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderizarTablas();
+
+            const menuBtn = document.getElementById('menu-btn');
+            const sidebar = document.getElementById('sidebar');
+            if (menuBtn && sidebar) {
+                menuBtn.addEventListener('click', () => {
+                    sidebar.classList.toggle('collapsed');
+                });
+            }
+        });
+
+        function cambiarPestaña(pestana, evt) {
+            document.querySelectorAll('.tab-link').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(sec => sec.style.display = 'none');
+
+            if (pestana === 'alumnos') {
+                document.getElementById('seccion-alumnos').style.display = 'block';
+            } else if (pestana === 'anos') {
+                document.getElementById('seccion-anos').style.display = 'block';
+            } else if (pestana === 'divisiones') {
+                document.getElementById('seccion-divisiones').style.display = 'block';
+            }
+            if (evt) evt.currentTarget.classList.add('active');
+        }
+
+        function renderizarTablas() {
+            const tbodyAlumnos = document.getElementById('tablaAlumnosBody');
+            tbodyAlumnos.innerHTML = '';
+            dbAlumnos.forEach((al, i) => {
+                tbodyAlumnos.innerHTML += `
+                    <tr>
+                        <td>#${al.id}</td>
+                        <td>${al.nombre}</td>
+                        <td>${al.apellido}</td>
+                        <td>${al.dni}</td>
+                        <td>${al.celular}</td>
+                        <td><span class="badge-info">${al.ano}</span></td>
+                        <td><span class="badge-info">${al.division}</span></td>
+                        <td><span class="${al.estado === 'Activo' ? 'status-active' : 'status-inactive'}">${al.estado}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button type="button" class="btn-action btn-ver" onclick="verRegistro('alumno', ${i})">Ver</button>
+                                <button type="button" class="btn-action btn-editar" onclick="editarRegistro('alumno', ${i})">Editar</button>
+                                <button type="button" class="btn-action btn-desactivar" onclick="toggleEstado('alumno', ${i})">${al.estado === 'Activo' ? 'Desactivar' : 'Activar'}</button>
+                            </div>
+                        </td>
+                    </tr>`;
+            });
+
+            const tbodyAnos = document.getElementById('tablaAnosBody');
+            tbodyAnos.innerHTML = '';
+            dbAnos.forEach((an, i) => {
+                tbodyAnos.innerHTML += `
+                    <tr>
+                        <td>#${an.id}</td>
+                        <td><span class="badge-info">${an.nombre}</span></td>
+                        <td><span class="${an.estado === 'Activo' ? 'status-active' : 'status-inactive'}">${an.estado}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button type="button" class="btn-action btn-ver" onclick="verRegistro('ano', ${i})">Ver</button>
+                                <button type="button" class="btn-action btn-editar" onclick="editarRegistro('ano', ${i})">Editar</button>
+                                <button type="button" class="btn-action btn-desactivar" onclick="toggleEstado('ano', ${i})">${an.estado === 'Activo' ? 'Desactivar' : 'Activar'}</button>
+                            </div>
+                        </td>
+                    </tr>`;
+            });
+
+            const tbodyDiv = document.getElementById('tablaDivisionesBody');
+            tbodyDiv.innerHTML = '';
+            dbDivisiones.forEach((div, i) => {
+                tbodyDiv.innerHTML += `
+                    <tr>
+                        <td>#${div.id}</td>
+                        <td><span class="badge-info">${div.nombre}</span></td>
+                        <td><span class="${div.estado === 'Activo' ? 'status-active' : 'status-inactive'}">${div.estado}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button type="button" class="btn-action btn-ver" onclick="verRegistro('division', ${i})">Ver</button>
+                                <button type="button" class="btn-action btn-editar" onclick="editarRegistro('division', ${i})">Editar</button>
+                                <button type="button" class="btn-action btn-desactivar" onclick="toggleEstado('division', ${i})">${div.estado === 'Activo' ? 'Desactivar' : 'Activar'}</button>
+                            </div>
+                        </td>
+                    </tr>`;
+            });
+
+            localStorage.setItem('edu_alumnos', JSON.stringify(dbAlumnos));
+            localStorage.setItem('edu_anos', JSON.stringify(dbAnos));
+            localStorage.setItem('edu_divisiones', JSON.stringify(dbDivisiones));
+        }
+
+        function abrirModal(tipo, index = -1) {
+            document.getElementById('modalForm').style.display = 'flex';
+            document.getElementById('modalTipo').value = tipo;
+            document.getElementById('modalIndex').value = index;
+
+            const container = document.getElementById('modalFields');
+            container.innerHTML = '';
+
+            if (tipo === 'alumno') {
+                document.getElementById('modalTitle').textContent = index === -1 ? 'Agregar Alumno' : 'Editar Alumno';
+                const item = index !== -1 ? dbAlumnos[index] : { id: dbAlumnos.length + 1, nombre: '', apellido: '', dni: '', celular: '', ano: '5° AÑO', division: '1° DIVISION' };
+
+                container.innerHTML = `
+                    <div class="form-group-modal"><label>ID</label><input type="number" id="f_id" value="${item.id}" required></div>
+                    <div class="form-group-modal"><label>Nombre</label><input type="text" id="f_nombre" value="${item.nombre}" required></div>
+                    <div class="form-group-modal"><label>Apellido</label><input type="text" id="f_apellido" value="${item.apellido}" required></div>
+                    <div class="form-group-modal"><label>DNI</label><input type="text" id="f_dni" value="${item.dni}" required></div>
+                    <div class="form-group-modal"><label>Celular</label><input type="text" id="f_celular" value="${item.celular}" required></div>
+                    <div class="form-group-modal"><label>Año</label><input type="text" id="f_ano" value="${item.ano}" placeholder="Ej: 5° AÑO" required></div>
+                    <div class="form-group-modal"><label>División</label><input type="text" id="f_division" value="${item.division}" placeholder="Ej: 1° DIVISION" required></div>
+                `;
+            } else if (tipo === 'ano') {
+                document.getElementById('modalTitle').textContent = index === -1 ? 'Agregar Año' : 'Editar Año';
+                const item = index !== -1 ? dbAnos[index] : { id: dbAnos.length + 1, nombre: '' };
+
+                container.innerHTML = `
+                    <div class="form-group-modal"><label>ID</label><input type="number" id="f_id" value="${item.id}" required></div>
+                    <div class="form-group-modal"><label>Nombre del Año</label><input type="text" id="f_nombre" value="${item.nombre}" placeholder="Ej: 5° AÑO" required></div>
+                `;
+            } else if (tipo === 'division') {
+                document.getElementById('modalTitle').textContent = index === -1 ? 'Agregar División' : 'Editar División';
+                const item = index !== -1 ? dbDivisiones[index] : { id: dbDivisiones.length + 1, nombre: '' };
+
+                container.innerHTML = `
+                    <div class="form-group-modal"><label>ID</label><input type="number" id="f_id" value="${item.id}" required></div>
+                    <div class="form-group-modal"><label>Nombre de la División</label><input type="text" id="f_nombre" value="${item.nombre}" placeholder="Ej: 1° DIVISION" required></div>
+                `;
+            }
+        }
+
+        function guardarRegistroModal(event) {
+            event.preventDefault();
+            const tipo = document.getElementById('modalTipo').value;
+            const index = parseInt(document.getElementById('modalIndex').value);
+
+            if (tipo === 'alumno') {
+                const nuevo = {
+                    id: document.getElementById('f_id').value,
+                    nombre: document.getElementById('f_nombre').value.trim(),
+                    apellido: document.getElementById('f_apellido').value.trim(),
+                    dni: document.getElementById('f_dni').value.trim(),
+                    celular: document.getElementById('f_celular').value.trim(),
+                    ano: document.getElementById('f_ano').value.trim(),
+                    division: document.getElementById('f_division').value.trim(),
+                    estado: index === -1 ? 'Activo' : dbAlumnos[index].estado
+                };
+                if (index === -1) dbAlumnos.push(nuevo); else dbAlumnos[index] = nuevo;
+            } else if (tipo === 'ano') {
+                const nuevo = {
+                    id: document.getElementById('f_id').value,
+                    nombre: document.getElementById('f_nombre').value.trim(),
+                    estado: index === -1 ? 'Activo' : dbAnos[index].estado
+                };
+                if (index === -1) dbAnos.push(nuevo); else dbAnos[index] = nuevo;
+            } else if (tipo === 'division') {
+                const nuevo = {
+                    id: document.getElementById('f_id').value,
+                    nombre: document.getElementById('f_nombre').value.trim(),
+                    estado: index === -1 ? 'Activo' : dbDivisiones[index].estado
+                };
+                if (index === -1) dbDivisiones.push(nuevo); else dbDivisiones[index] = nuevo;
+            }
+
+            cerrarModal();
+            renderizarTablas();
+        }
+
+        function editarRegistro(tipo, index) {
+            abrirModal(tipo, index);
+        }
+
+        function verRegistro(tipo, index) {
+            document.getElementById('modalVer').style.display = 'flex';
+            const contenido = document.getElementById('verContenido');
+            contenido.innerHTML = '';
+
+            if (tipo === 'alumno') {
+                const al = dbAlumnos[index];
+                contenido.innerHTML = `
+                    <p><strong>ID:</strong> #${al.id}</p>
+                    <p><strong>Nombre:</strong> ${al.nombre}</p>
+                    <p><strong>Apellido:</strong> ${al.apellido}</p>
+                    <p><strong>DNI:</strong> ${al.dni}</p>
+                    <p><strong>Celular:</strong> ${al.celular}</p>
+                    <p><strong>Año:</strong> ${al.ano}</p>
+                    <p><strong>División:</strong> ${al.division}</p>
+                    <p><strong>Estado:</strong> ${al.estado}</p>
+                `;
+            } else if (tipo === 'ano') {
+                const an = dbAnos[index];
+                contenido.innerHTML = `
+                    <p><strong>ID:</strong> #${an.id}</p>
+                    <p><strong>Nombre del Año:</strong> ${an.nombre}</p>
+                    <p><strong>Estado:</strong> ${an.estado}</p>
+                `;
+            } else if (tipo === 'division') {
+                const div = dbDivisiones[index];
+                contenido.innerHTML = `
+                    <p><strong>ID:</strong> #${div.id}</p>
+                    <p><strong>Nombre de la División:</strong> ${div.nombre}</p>
+                    <p><strong>Estado:</strong> ${div.estado}</p>
+                `;
+            }
+        }
+
+        function toggleEstado(tipo, index) {
+            if (tipo === 'alumno') {
+                dbAlumnos[index].estado = dbAlumnos[index].estado === 'Activo' ? 'Inactivo' : 'Activo';
+            } else if (tipo === 'ano') {
+                dbAnos[index].estado = dbAnos[index].estado === 'Activo' ? 'Inactivo' : 'Activo';
+            } else if (tipo === 'division') {
+                dbDivisiones[index].estado = dbDivisiones[index].estado === 'Activo' ? 'Inactivo' : 'Activo';
+            }
+            renderizarTablas();
+        }
+
+        function cerrarModal() {
+            document.getElementById('modalForm').style.display = 'none';
+        }
+
+        function cerrarVer() {
+            document.getElementById('modalVer').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

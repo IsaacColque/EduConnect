@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduConnect - Gestión de Usuarios</title>
+    <link rel="icon" type="image/png" href="../imagenes/icono4.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/admin_panel.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+    <!-- SIDEBAR (IGUAL AL DE MAESTROS / PRECEPTORES) -->
+    <aside class="sidebar" id="sidebar">
+        
+        <div class="logo-container">
+            <img src="../imagenes/Estilos3/LogoEduConnect.jpeg" class="logo" alt="Logo de EduConnect">
+        </div>
+
+        <nav class="nav-menu">
+            <a href="Gestion_de_Usuarios.html" class="nav-item active">
+                <i class="fas fa-database"></i> Gestión de Usuarios
+            </a>
+            <a href="Gestion_de_Alumnos.html" class="nav-item">
+                <i class="fas fa-database"></i> Gestión de Alumnos
+            </a>
+            <a href="Gestion_de_Maestros.html" class="nav-item">
+                <i class="fas fa-database"></i> Gestión de Maestros
+            </a>
+            <a href="Gestion_de_Preceptor.html" class="nav-item">
+                <i class="fas fa-database"></i> Gestión de Preceptores
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="../iniciar_sesion.html" class="nav-item">
+                <i class="fas fa-sign-out-alt"></i> Cerrar sesión
+            </a>
+        </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-wrapper">
+
+        <!-- BARRA SUPERIOR -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <i class="fas fa-bars" id="menu-btn" style="color: #64748b; cursor: pointer;"></i>
+                <h2 class="topbar-title">Base de Datos</h2>
+            </div>
+            <div class="admin-badge">
+                <i class="fas fa-user-cog"></i> Administrador
+            </div>
+        </header>
+
+        <!-- PESTAÑAS -->
+        <div class="tabs-container">
+            <a href="#" class="tab-link active">Usuarios Activos</a>
+        
+        </div>
+
+        <!-- TARJETA CON TABLA -->
+        <section class="data-card">
+            <div class="card-header-flex">
+                <h3 class="card-title">Gestión de Usuarios</h3>
+                <button class="btn-primary-custom" onclick="abrirModal()">
+                    <i class="fas fa-plus"></i> Agregar Usuario
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>NOMBRE COMPLETO</th>
+                            <th>GMAIL / CORREO</th>
+                            <th>ROL</th>
+                            <th>ÚLTIMO ACCESO</th>
+                            <th>ESTADO</th>
+                            <th>ACCIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaUsuariosBody">
+                        <!-- Los datos se renderizan dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL DE USUARIOS (CREAR / EDITAR) -->
+    <div id="modalUsuario" class="modal-overlay" style="display: none;">
+        <div class="modal-box">
+            <h3 id="modalTitle">Modificar Usuario</h3>
+            <form id="userForm" onsubmit="guardarUsuario(event)">
+                <input type="hidden" id="userIndex" value="-1">
+
+                <div class="form-group-modal">
+                    <label for="f_name">Nombre Completo</label>
+                    <input type="text" id="f_name" required placeholder="Ej. Carlos Mendoza">
+                </div>
+
+                <div class="form-group-modal">
+                    <label for="f_email">Gmail / Correo Electrónico</label>
+                    <input type="email" id="f_email" required placeholder="correo@gmail.com">
+                </div>
+
+                <div class="form-group-modal">
+                    <label for="f_role">Rol del Usuario</label>
+                    <select id="f_role">
+                        <option value="Maestro">Maestro</option>
+                        <option value="Preceptor">Preceptor</option>
+                        <option value="Administrador">Administrador</option>
+                    </select>
+                </div>
+
+                <div class="form-group-modal">
+                    <label for="f_password">Nueva Contraseña (Dejar vacío para no modificar)</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="f_password" placeholder="••••••••">
+                        <button type="button" class="toggle-password-btn" id="togglePasswordBtn" aria-label="Mostrar u ocultar contraseña" onclick="alternarVisibilidadPassword()">
+                            <i class="fa-regular fa-eye" id="iconoOjoPassword"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-save">Guardar Cambios</button>
+                    <button type="button" class="btn-cancel" onclick="cerrarModal()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script>
+        let dbUsuarios = JSON.parse(localStorage.getItem('edu_usuarios')) || [
+            { id: 1, nombre: 'Carlos Mendoza', email: 'carlos.mendoza@gmail.com', rol: 'Maestro', acceso: 'Hoy, 10:45hs', estado: 'Activo' },
+            { id: 2, nombre: 'Laura Gómez', email: 'lauragomez.edu@gmail.com', rol: 'Preceptor', acceso: 'Ayer, 18:20hs', estado: 'Activo' },
+            { id: 3, nombre: 'David Andacaba', email: 'david.andacaba@gmail.com', rol: 'Maestro', acceso: '02/12/2026', estado: 'Activo' }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderizarTabla();
+
+            const menuBtn = document.getElementById('menu-btn');
+            const sidebar = document.getElementById('sidebar');
+            if (menuBtn && sidebar) {
+                menuBtn.addEventListener('click', () => {
+                    sidebar.classList.toggle('collapsed');
+                });
+            }
+        });
+
+        function renderizarTabla() {
+            const tbody = document.getElementById('tablaUsuariosBody');
+            tbody.innerHTML = '';
+
+            dbUsuarios.forEach((usr, i) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>#${usr.id}</td>
+                        <td><strong>${usr.nombre}</strong></td>
+                        <td>${usr.email}</td>
+                        <td><span class="badge-rol">${usr.rol}</span></td>
+                        <td>${usr.acceso}</td>
+                        <td><span class="${usr.estado === 'Activo' ? 'status-active' : 'status-inactive'}">${usr.estado}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button type="button" class="btn-action btn-ver" onclick="editarUsuario(${i})">Editar</button>
+                                <button type="button" class="btn-action btn-desactivar" onclick="toggleEstado(${i})">
+                                    ${usr.estado === 'Activo' ? 'Desactivar' : 'Activar'}
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            localStorage.setItem('edu_usuarios', JSON.stringify(dbUsuarios));
+        }
+
+        function abrirModal() {
+            document.getElementById('modalUsuario').style.display = 'flex';
+            document.getElementById('modalTitle').textContent = 'Agregar Usuario';
+            document.getElementById('userIndex').value = -1;
+            document.getElementById('f_name').value = '';
+            document.getElementById('f_email').value = '';
+            document.getElementById('f_role').value = 'Maestro';
+            document.getElementById('f_password').placeholder = 'Contraseña requerida';
+            document.getElementById('f_password').required = true;
+        }
+
+        function editarUsuario(index) {
+            const usr = dbUsuarios[index];
+            document.getElementById('modalUsuario').style.display = 'flex';
+            document.getElementById('modalTitle').textContent = 'Modificar Usuario';
+            document.getElementById('userIndex').value = index;
+
+            document.getElementById('f_name').value = usr.nombre;
+            document.getElementById('f_email').value = usr.email;
+            document.getElementById('f_role').value = usr.rol;
+            document.getElementById('f_password').placeholder = '•••••••• (Dejar vacío para no cambiar)';
+            document.getElementById('f_password').required = false;
+            document.getElementById('f_password').value = '';
+        }
+
+        function cerrarModal() {
+            document.getElementById('modalUsuario').style.display = 'none';
+        }
+
+        function guardarUsuario(event) {
+            event.preventDefault();
+            const index = parseInt(document.getElementById('userIndex').value);
+
+            const nombre = document.getElementById('f_name').value.trim();
+            const email = document.getElementById('f_email').value.trim();
+            const rol = document.getElementById('f_role').value;
+            const pass = document.getElementById('f_password').value;
+
+            if (index === -1) {
+                const nuevo = {
+                    id: dbUsuarios.length ? dbUsuarios[dbUsuarios.length - 1].id + 1 : 1,
+                    nombre,
+                    email,
+                    rol,
+                    acceso: 'Sin acceso',
+                    estado: 'Activo'
+                };
+                dbUsuarios.push(nuevo);
+                if (pass) {
+                    console.log(`Contraseña para nuevo usuario asignada: ${pass}`);
+                }
+            } else {
+                dbUsuarios[index].nombre = nombre;
+                dbUsuarios[index].email = email;
+                dbUsuarios[index].rol = rol;
+                if (pass) {
+                    console.log(`Nueva contraseña para ${nombre} cambiada a: ${pass}`);
+                }
+            }
+
+            cerrarModal();
+            renderizarTabla();
+        }
+
+        function toggleEstado(index) {
+            dbUsuarios[index].estado = dbUsuarios[index].estado === 'Activo' ? 'Inactivo' : 'Activo';
+            renderizarTabla();
+        }
+    </script>
+    <script>function alternarVisibilidadPassword() {
+        const inputPass = document.getElementById('f_password');
+        const icono = document.getElementById('iconoOjoPassword');
+
+        if (inputPass.type === 'password') {
+        inputPass.type = 'text';
+        icono.classList.remove('fa-eye');
+        icono.classList.add('fa-eye-slash');
+        } else {
+        inputPass.type = 'password';
+        icono.classList.remove('fa-eye-slash');
+        icono.classList.add('fa-eye');
+        }
+        }
+    </script>
+</body>
+</html>

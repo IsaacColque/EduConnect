@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduConnect - Gestión de Preceptores</title>
+    <link rel="icon" type="image/png" href="../imagenes/icono4.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../Admin/css/admin_panel.css">
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="logo-container">
+            <img src="../imagenes/Estilos3/LogoEduConnect.jpeg" class="logo" alt="Logo de EduConnect">
+        </div>
+
+        <nav class="nav-menu">
+            <a href="../Admin/Interfaz_admin.html" class="nav-item">
+                <i class="fas fa-database"></i> Gestión de Usuarios
+            </a>
+
+            <a href="../Admin/Gestion_de_Alumnos.html" class="nav-item">
+                <i class="fas fa-database"></i> Gestión de Alumnos
+            </a>
+
+            <a href="../Admin/Gestion_de_Maestros.html" class="nav-item">
+                <i class="fas fa-database"></i> Gestión de Maestros
+            </a>
+
+            <a href="../Admin/Gestion_de_Preceptor.html" class="nav-item active">
+                <i class="fas fa-database"></i> Gestión de Preceptores
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="../iniciar_sesion.html" class="nav-item">
+                <i class="fas fa-sign-out-alt"></i> Cerrar sesión
+            </a>
+        </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-wrapper">
+
+        <!-- BARRA SUPERIOR -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <i class="fas fa-bars" id="menu-btn" style="color: #64748b; cursor: pointer;"></i>
+                <h2 class="topbar-title">Base de Datos</h2>
+            </div>
+            <div class="admin-badge">
+                <i class="fas fa-user-cog"></i> Administrador
+            </div>
+        </header>
+
+        <!-- PESTAÑAS -->
+        <div class="tabs-container">
+            <button type="button" class="tab-link active" onclick="cambiarPestanaPreceptor('preceptores', event)">Preceptores</button>
+            <button type="button" class="tab-link" onclick="cambiarPestanaPreceptor('cursos', event)">Cursos Asignados</button>
+        </div>
+
+        <!-- SECCIÓN PRECEPTORES -->
+        <section id="seccion-preceptores" class="data-card tab-content active">
+            <div class="card-header-flex">
+                <h3 class="card-title">Gestión de Preceptores</h3>
+                <button type="button" class="btn-primary-custom" onclick="abrirModal('preceptor', -1)">
+                    <i class="fas fa-plus"></i> Agregar Preceptor
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>NOMBRE</th>
+                            <th>APELLIDO</th>
+                            <th>DNI</th>
+                            <th>CELULAR</th>
+                            <th>TURNO</th>
+                            <th>CURSO A CARGO</th>
+                            <th>ESTADO</th>
+                            <th>ACCIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaPreceptoresBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECCIÓN CURSOS ASIGNADOS -->
+        <section id="seccion-cursos" class="data-card tab-content" style="display:none;">
+            <div class="card-header-flex">
+                <h3 class="card-title">Cursos Asignados</h3>
+                <button type="button" class="btn-primary-custom" onclick="abrirModal('curso', -1)">
+                    <i class="fas fa-plus"></i> Asignar Curso
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>PRECEPTOR</th>
+                            <th>CURSO / DIVISIÓN</th>
+                            <th>TURNO</th>
+                            <th>ESTADO</th>
+                            <th>ACCIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaCursosBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal Dinámico Formulario -->
+    <div id="modalForm" class="modal-overlay" style="display:none;">
+        <div class="modal-box">
+            <h3 id="modalTitle">Registrar</h3>
+            <form id="dinamicForm" onsubmit="guardarRegistroModal(event)">
+                <input type="hidden" id="modalTipo">
+                <input type="hidden" id="modalIndex" value="-1">
+                <div id="modalFields"></div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-save">Guardar</button>
+                    <button type="button" class="btn-cancel" onclick="cerrarModal()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Ver Información -->
+    <div id="modalVer" class="modal-overlay" style="display:none;">
+        <div class="modal-box">
+            <h3>Detalle del Registro</h3>
+            <div id="verContenido" class="ver-detalle"></div>
+            <div class="form-actions">
+                <button type="button" class="btn-cancel" onclick="cerrarVer()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let dbPreceptores = JSON.parse(localStorage.getItem('edu_preceptores')) || [
+            { id: 1, nombre: 'Laura', apellido: 'Gómez', dni: '31987654', celular: '3825678910', turno: 'Mañana', curso: '5° AÑO - 1° DIVISIÓN', estado: 'Activo' },
+            { id: 2, nombre: 'Marcos', apellido: 'Pereyra', dni: '33456123', celular: '3825441122', turno: 'Tarde', curso: '4° AÑO - 2° DIVISIÓN', estado: 'Activo' }
+        ];
+
+        let dbCursosAsignados = JSON.parse(localStorage.getItem('edu_cursos_asignados')) || [
+            { id: 1, preceptor: 'Laura Gómez', curso: '5° AÑO - 1° DIVISIÓN', turno: 'Mañana', estado: 'Activo' },
+            { id: 2, preceptor: 'Marcos Pereyra', curso: '4° AÑO - 2° DIVISIÓN', turno: 'Tarde', estado: 'Activo' }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderizarTablas();
+
+            const menuBtn = document.getElementById('menu-btn');
+            const sidebar = document.getElementById('sidebar');
+            if (menuBtn && sidebar) {
+                menuBtn.addEventListener('click', () => {
+                    sidebar.classList.toggle('collapsed');
+                });
+            }
+        });
+
+        function cambiarPestanaPreceptor(pestana, evt) {
+            document.querySelectorAll('.tabs-container .tab-link').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(sec => sec.style.display = 'none');
+
+            if (pestana === 'preceptores') {
+                document.getElementById('seccion-preceptores').style.display = 'block';
+            } else if (pestana === 'cursos') {
+                document.getElementById('seccion-cursos').style.display = 'block';
+            }
+            if (evt) evt.currentTarget.classList.add('active');
+        }
+
+        function renderizarTablas() {
+            const tbodyPreceptores = document.getElementById('tablaPreceptoresBody');
+            tbodyPreceptores.innerHTML = '';
+            dbPreceptores.forEach((p, i) => {
+                tbodyPreceptores.innerHTML += `
+                    <tr>
+                        <td>#${p.id}</td>
+                        <td>${p.nombre}</td>
+                        <td>${p.apellido}</td>
+                        <td>${p.dni}</td>
+                        <td>${p.celular}</td>
+                        <td>${p.turno}</td>
+                        <td><span class="badge-info">${p.curso}</span></td>
+                        <td><span class="${p.estado === 'Activo' ? 'status-active' : 'status-inactive'}">${p.estado}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button type="button" class="btn-action btn-ver" onclick="verRegistro('preceptor', ${i})">Ver</button>
+                                <button type="button" class="btn-action btn-editar" onclick="abrirModal('preceptor', ${i})">Editar</button>
+                                <button type="button" class="btn-action btn-desactivar" onclick="toggleEstado('preceptor', ${i})">
+                                    ${p.estado === 'Activo' ? 'Desactivar' : 'Activar'}
+                                </button>
+                            </div>
+                        </td>
+                    </tr>`;
+            });
+
+            const tbodyCursos = document.getElementById('tablaCursosBody');
+            tbodyCursos.innerHTML = '';
+            dbCursosAsignados.forEach((c, i) => {
+                tbodyCursos.innerHTML += `
+                    <tr>
+                        <td>#${c.id}</td>
+                        <td>${c.preceptor}</td>
+                        <td><span class="badge-info">${c.curso}</span></td>
+                        <td>${c.turno}</td>
+                        <td><span class="${c.estado === 'Activo' ? 'status-active' : 'status-inactive'}">${c.estado}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button type="button" class="btn-action btn-ver" onclick="verRegistro('curso', ${i})">Ver</button>
+                                <button type="button" class="btn-action btn-editar" onclick="abrirModal('curso', ${i})">Editar</button>
+                                <button type="button" class="btn-action btn-desactivar" onclick="toggleEstado('curso', ${i})">
+                                    ${c.estado === 'Activo' ? 'Desactivar' : 'Activar'}
+                                </button>
+                            </div>
+                        </td>
+                    </tr>`;
+            });
+
+            localStorage.setItem('edu_preceptores', JSON.stringify(dbPreceptores));
+            localStorage.setItem('edu_cursos_asignados', JSON.stringify(dbCursosAsignados));
+        }
+
+        function abrirModal(tipo, index = -1) {
+            document.getElementById('modalForm').style.display = 'flex';
+            document.getElementById('modalTipo').value = tipo;
+            document.getElementById('modalIndex').value = index;
+
+            const container = document.getElementById('modalFields');
+            container.innerHTML = '';
+
+            if (tipo === 'preceptor') {
+                document.getElementById('modalTitle').textContent = index === -1 ? 'Agregar Preceptor' : 'Editar Preceptor';
+                const item = index !== -1
+                    ? dbPreceptores[index]
+                    : { id: dbPreceptores.length + 1, nombre: '', apellido: '', dni: '', celular: '', turno: 'Mañana', curso: '' };
+
+                container.innerHTML = `
+                    <div class="form-group-modal"><label>ID</label><input type="number" id="p_id" value="${item.id}" required></div>
+                    <div class="form-group-modal"><label>Nombre</label><input type="text" id="p_nombre" value="${item.nombre}" required></div>
+                    <div class="form-group-modal"><label>Apellido</label><input type="text" id="p_apellido" value="${item.apellido}" required></div>
+                    <div class="form-group-modal"><label>DNI</label><input type="text" id="p_dni" value="${item.dni}" required></div>
+                    <div class="form-group-modal"><label>Celular</label><input type="text" id="p_celular" value="${item.celular}" required></div>
+                    <div class="form-group-modal"><label>Turno</label><input type="text" id="p_turno" value="${item.turno}" placeholder="Ej: Mañana o Tarde" required></div>
+                    <div class="form-group-modal"><label>Curso a Cargo</label><input type="text" id="p_curso" value="${item.curso}" placeholder="Ej: 5° AÑO - 1° DIVISIÓN" required></div>
+                `;
+            } else if (tipo === 'curso') {
+                document.getElementById('modalTitle').textContent = index === -1 ? 'Asignar Curso' : 'Editar Curso Asignado';
+                const item = index !== -1
+                    ? dbCursosAsignados[index]
+                    : { id: dbCursosAsignados.length + 1, preceptor: '', curso: '', turno: 'Mañana' };
+
+                container.innerHTML = `
+                    <div class="form-group-modal"><label>ID</label><input type="number" id="c_id" value="${item.id}" required></div>
+                    <div class="form-group-modal"><label>Preceptor</label><input type="text" id="c_preceptor" value="${item.preceptor}" placeholder="Ej: Laura Gómez" required></div>
+                    <div class="form-group-modal"><label>Curso / División</label><input type="text" id="c_curso" value="${item.curso}" placeholder="Ej: 5° AÑO - 1° DIVISIÓN" required></div>
+                    <div class="form-group-modal"><label>Turno</label><input type="text" id="c_turno" value="${item.turno}" placeholder="Ej: Mañana" required></div>
+                `;
+            }
+        }
+
+        function guardarRegistroModal(event) {
+            event.preventDefault();
+            const tipo = document.getElementById('modalTipo').value;
+            const index = parseInt(document.getElementById('modalIndex').value);
+
+            if (tipo === 'preceptor') {
+                const registro = {
+                    id: document.getElementById('p_id').value,
+                    nombre: document.getElementById('p_nombre').value.trim(),
+                    apellido: document.getElementById('p_apellido').value.trim(),
+                    dni: document.getElementById('p_dni').value.trim(),
+                    celular: document.getElementById('p_celular').value.trim(),
+                    turno: document.getElementById('p_turno').value.trim(),
+                    curso: document.getElementById('p_curso').value.trim(),
+                    estado: index === -1 ? 'Activo' : dbPreceptores[index].estado
+                };
+                if (index === -1) dbPreceptores.push(registro); else dbPreceptores[index] = registro;
+            } else if (tipo === 'curso') {
+                const registro = {
+                    id: document.getElementById('c_id').value,
+                    preceptor: document.getElementById('c_preceptor').value.trim(),
+                    curso: document.getElementById('c_curso').value.trim(),
+                    turno: document.getElementById('c_turno').value.trim(),
+                    estado: index === -1 ? 'Activo' : dbCursosAsignados[index].estado
+                };
+                if (index === -1) dbCursosAsignados.push(registro); else dbCursosAsignados[index] = registro;
+            }
+
+            cerrarModal();
+            renderizarTablas();
+        }
+
+        function verRegistro(tipo, index) {
+            const contenido = document.getElementById('verContenido');
+            if (tipo === 'preceptor') {
+                const p = dbPreceptores[index];
+                contenido.innerHTML = `
+                    <p><strong>ID:</strong> #${p.id}</p>
+                    <p><strong>Nombre:</strong> ${p.nombre}</p>
+                    <p><strong>Apellido:</strong> ${p.apellido}</p>
+                    <p><strong>DNI:</strong> ${p.dni}</p>
+                    <p><strong>Celular:</strong> ${p.celular}</p>
+                    <p><strong>Turno:</strong> ${p.turno}</p>
+                    <p><strong>Curso a Cargo:</strong> ${p.curso}</p>
+                    <p><strong>Estado:</strong> ${p.estado}</p>
+                `;
+            } else if (tipo === 'curso') {
+                const c = dbCursosAsignados[index];
+                contenido.innerHTML = `
+                    <p><strong>ID:</strong> #${c.id}</p>
+                    <p><strong>Preceptor:</strong> ${c.preceptor}</p>
+                    <p><strong>Curso / División:</strong> ${c.curso}</p>
+                    <p><strong>Turno:</strong> ${c.turno}</p>
+                    <p><strong>Estado:</strong> ${c.estado}</p>
+                `;
+            }
+            document.getElementById('modalVer').style.display = 'flex';
+        }
+
+        function toggleEstado(tipo, index) {
+            if (tipo === 'preceptor') {
+                dbPreceptores[index].estado = dbPreceptores[index].estado === 'Activo' ? 'Inactivo' : 'Activo';
+            } else if (tipo === 'curso') {
+                dbCursosAsignados[index].estado = dbCursosAsignados[index].estado === 'Activo' ? 'Inactivo' : 'Activo';
+            }
+            renderizarTablas();
+        }
+
+        function cerrarModal() {
+            document.getElementById('modalForm').style.display = 'none';
+        }
+
+        function cerrarVer() {
+            document.getElementById('modalVer').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

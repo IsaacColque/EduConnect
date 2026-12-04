@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduConnect - Gestión de Maestros</title>
+    <link rel="icon" type="image/png" href="../imagenes/icono4.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/admin_panel.css">
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="logo-container">
+            <img src="../imagenes/Estilos3/LogoEduConnect.jpeg" class="logo" alt="Logo de EduConnect">
+        </div>
+
+        <nav class="nav-menu">
+            <a href="Interfaz_admin.html" class="nav-item">
+                <i class="fas fa-database"></i> Gestión de Usuarios
+            </a>
+            <a href="Gestion_de_Alumnos.html" class="nav-item">
+                <i class="fas fa-database"></i> Gestión de Alumnos
+            </a>
+            <a href="Gestion_de_Maestros.html" class="nav-item active">
+                <i class="fas fa-database"></i> Gestión de Maestros
+            </a>
+            <a href="Gestion_de_Preceptor.html" class="nav-item">
+                <i class="fas fa-database"></i> Gestión de Preceptores
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="../iniciar_sesion.html" class="nav-item">
+                <i class="fas fa-sign-out-alt"></i> Cerrar sesión
+            </a>
+        </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-wrapper">
+        <header class="topbar">
+            <div class="topbar-left">
+                <i class="fas fa-bars" id="menu-btn" style="color: #64748b; cursor: pointer;"></i>
+                <h2 class="topbar-title">Base de Datos</h2>
+            </div>
+            <div class="admin-badge">
+                <i class="fas fa-user-cog"></i> Administrador
+            </div>
+        </header>
+
+        <!-- PESTAÑAS DE NAVEGACIÓN -->
+        <div class="tabs-container">
+            <button type="button" class="tab-link active" onclick="cambiarPestanaMaestro('maestros', event)">Maestros</button>
+            <button type="button" class="tab-link" onclick="cambiarPestanaMaestro('materias', event)">Materias</button>
+            <button type="button" class="tab-link" onclick="cambiarPestanaMaestro('horarios', event)">Horarios</button>
+        </div>
+
+        <!-- SECCIÓN MAESTROS -->
+        <section id="seccion-maestros" class="data-card tab-content active">
+            <div class="card-header-flex">
+                <h3 class="card-title">Gestión de Maestros</h3>
+                <button type="button" class="btn-primary-custom" onclick="abrirModal('maestro', -1)">
+                    <i class="fas fa-plus"></i> Agregar Maestro
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>NOMBRE</th>
+                            <th>APELLIDO</th>
+                            <th>DNI</th>
+                            <th>CELULAR</th>
+                            <th>MATERIA</th>
+                            <th>ESTADO</th>
+                            <th>ACCIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaMaestrosBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECCIÓN MATERIAS -->
+        <section id="seccion-materias" class="data-card tab-content" style="display:none;">
+            <div class="card-header-flex">
+                <h3 class="card-title">Gestión de Materias</h3>
+                <button type="button" class="btn-primary-custom" onclick="abrirModal('materia', -1)">
+                    <i class="fas fa-plus"></i> Agregar Materia
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>NOMBRE DE LA MATERIA</th>
+                            <th>ESTADO</th>
+                            <th>ACCIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaMateriasBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECCIÓN HORARIOS -->
+        <section id="seccion-horarios" class="data-card tab-content" style="display:none;">
+            <div class="card-header-flex">
+                <h3 class="card-title">Gestión de Horarios</h3>
+                <button type="button" class="btn-primary-custom" onclick="abrirModal('horario', -1)">
+                    <i class="fas fa-plus"></i> Agregar Horario
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>DÍA / FRANJA HORARIA</th>
+                            <th>ESTADO</th>
+                            <th>ACCIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaHorariosBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal Dinámico Formulario -->
+    <div id="modalForm" class="modal-overlay" style="display:none;">
+        <div class="modal-box">
+            <h3 id="modalTitle">Registrar</h3>
+            <form id="dinamicForm" onsubmit="guardarRegistroModal(event)">
+                <input type="hidden" id="modalTipo">
+                <input type="hidden" id="modalIndex" value="-1">
+                <div id="modalFields"></div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-save">Guardar</button>
+                    <button type="button" class="btn-cancel" onclick="cerrarModal()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Ver Información -->
+    <div id="modalVer" class="modal-overlay" style="display:none;">
+        <div class="modal-box">
+            <h3>Detalle del Registro</h3>
+            <div id="verContenido" class="ver-detalle"></div>
+            <div class="form-actions">
+                <button type="button" class="btn-cancel" onclick="cerrarVer()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let dbMaestros = JSON.parse(localStorage.getItem('edu_maestros')) || [
+            { id: 1, nombre: 'Carlos', apellido: 'Mendoza', dni: '28456789', celular: '3825412345', materia: 'Programación II', estado: 'Activo' },
+            { id: 2, nombre: 'Elena', apellido: 'Soria', dni: '30112233', celular: '3825559876', materia: 'Base de Datos', estado: 'Activo' }
+        ];
+
+        let dbMaterias = JSON.parse(localStorage.getItem('edu_materias')) || [
+            { id: 1, nombre: 'Programación II', estado: 'Activo' },
+            { id: 2, nombre: 'Base de Datos', estado: 'Activo' }
+        ];
+
+        let dbHorarios = JSON.parse(localStorage.getItem('edu_horarios')) || [
+            { id: 1, nombre: 'Lunes - 08:00 a 10:00', estado: 'Activo' },
+            { id: 2, nombre: 'Miércoles - 10:15 a 12:15', estado: 'Activo' }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderizarTablas();
+
+            const menuBtn = document.getElementById('menu-btn');
+            const sidebar = document.getElementById('sidebar');
+            if (menuBtn && sidebar) {
+                menuBtn.addEventListener('click', () => {
+                    sidebar.classList.toggle('collapsed');
+                });
+            }
+        });
+
+        function cambiarPestanaMaestro(pestana, evt) {
+            document.querySelectorAll('.tabs-container .tab-link').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(sec => sec.style.display = 'none');
+
+            if (pestana === 'maestros') {
+                document.getElementById('seccion-maestros').style.display = 'block';
+            } else if (pestana === 'materias') {
+                document.getElementById('seccion-materias').style.display = 'block';
+            } else if (pestana === 'horarios') {
+                document.getElementById('seccion-horarios').style.display = 'block';
+            }
+            if (evt) evt.currentTarget.classList.add('active');
+        }
+
+        function renderizarTablas() {
+            const tbodyMaestros = document.getElementById('tablaMaestrosBody');
+            tbodyMaestros.innerHTML = '';
+            dbMaestros.forEach((m, i) => {
+                tbodyMaestros.innerHTML += `
+                    <tr>
+                        <td>#${m.id}</td>
+                        <td>${m.nombre}</td>
+                        <td>${m.apellido}</td>
+                        <td>${m.dni}</td>
+                        <td>${m.celular}</td>
+                        <td><span class="badge-info">${m.materia}</span></td>
+                        <td><span class="${m.estado === 'Activo' ? 'status-active' : 'status-inactive'}">${m.estado}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button type="button" class="btn-action btn-ver" onclick="verRegistro('maestro', ${i})">Ver</button>
+                                <button type="button" class="btn-action btn-editar" onclick="abrirModal('maestro', ${i})">Editar</button>
+                                <button type="button" class="btn-action btn-desactivar" onclick="toggleEstado('maestro', ${i})">
+                                    ${m.estado === 'Activo' ? 'Desactivar' : 'Activar'}
+                                </button>
+                            </div>
+                        </td>
+                    </tr>`;
+            });
+
+            const tbodyMaterias = document.getElementById('tablaMateriasBody');
+            tbodyMaterias.innerHTML = '';
+            dbMaterias.forEach((mat, i) => {
+                tbodyMaterias.innerHTML += `
+                    <tr>
+                        <td>#${mat.id}</td>
+                        <td><span class="badge-info">${mat.nombre}</span></td>
+                        <td><span class="${mat.estado === 'Activo' ? 'status-active' : 'status-inactive'}">${mat.estado}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button type="button" class="btn-action btn-ver" onclick="verRegistro('materia', ${i})">Ver</button>
+                                <button type="button" class="btn-action btn-editar" onclick="abrirModal('materia', ${i})">Editar</button>
+                                <button type="button" class="btn-action btn-desactivar" onclick="toggleEstado('materia', ${i})">
+                                    ${mat.estado === 'Activo' ? 'Desactivar' : 'Activar'}
+                                </button>
+                            </div>
+                        </td>
+                    </tr>`;
+            });
+
+            const tbodyHorarios = document.getElementById('tablaHorariosBody');
+            tbodyHorarios.innerHTML = '';
+            dbHorarios.forEach((hor, i) => {
+                tbodyHorarios.innerHTML += `
+                    <tr>
+                        <td>#${hor.id}</td>
+                        <td><span class="badge-info">${hor.nombre}</span></td>
+                        <td><span class="${hor.estado === 'Activo' ? 'status-active' : 'status-inactive'}">${hor.estado}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button type="button" class="btn-action btn-ver" onclick="verRegistro('horario', ${i})">Ver</button>
+                                <button type="button" class="btn-action btn-editar" onclick="abrirModal('horario', ${i})">Editar</button>
+                                <button type="button" class="btn-action btn-desactivar" onclick="toggleEstado('horario', ${i})">
+                                    ${hor.estado === 'Activo' ? 'Desactivar' : 'Activar'}
+                                </button>
+                            </div>
+                        </td>
+                    </tr>`;
+            });
+
+            localStorage.setItem('edu_maestros', JSON.stringify(dbMaestros));
+            localStorage.setItem('edu_materias', JSON.stringify(dbMaterias));
+            localStorage.setItem('edu_horarios', JSON.stringify(dbHorarios));
+        }
+
+        function abrirModal(tipo, index = -1) {
+            document.getElementById('modalForm').style.display = 'flex';
+            document.getElementById('modalTipo').value = tipo;
+            document.getElementById('modalIndex').value = index;
+
+            const container = document.getElementById('modalFields');
+            container.innerHTML = '';
+
+            if (tipo === 'maestro') {
+                document.getElementById('modalTitle').textContent = index === -1 ? 'Agregar Maestro' : 'Editar Maestro';
+                const item = index !== -1
+                    ? dbMaestros[index]
+                    : { id: dbMaestros.length + 1, nombre: '', apellido: '', dni: '', celular: '', materia: '' };
+
+                container.innerHTML = `
+                    <div class="form-group-modal"><label>ID</label><input type="number" id="m_id" value="${item.id}" required></div>
+                    <div class="form-group-modal"><label>Nombre</label><input type="text" id="m_nombre" value="${item.nombre}" required></div>
+                    <div class="form-group-modal"><label>Apellido</label><input type="text" id="m_apellido" value="${item.apellido}" required></div>
+                    <div class="form-group-modal"><label>DNI</label><input type="text" id="m_dni" value="${item.dni}" required></div>
+                    <div class="form-group-modal"><label>Celular</label><input type="text" id="m_celular" value="${item.celular}" required></div>
+                    <div class="form-group-modal"><label>Materia</label><input type="text" id="m_materia" value="${item.materia}" required></div>
+                `;
+            } else if (tipo === 'materia') {
+                document.getElementById('modalTitle').textContent = index === -1 ? 'Agregar Materia' : 'Editar Materia';
+                const item = index !== -1 ? dbMaterias[index] : { id: dbMaterias.length + 1, nombre: '' };
+
+                container.innerHTML = `
+                    <div class="form-group-modal"><label>ID</label><input type="number" id="mat_id" value="${item.id}" required></div>
+                    <div class="form-group-modal"><label>Nombre de la Materia</label><input type="text" id="mat_nombre" value="${item.nombre}" placeholder="Ej: Programación II" required></div>
+                `;
+            } else if (tipo === 'horario') {
+                document.getElementById('modalTitle').textContent = index === -1 ? 'Agregar Horario' : 'Editar Horario';
+                const item = index !== -1 ? dbHorarios[index] : { id: dbHorarios.length + 1, nombre: '' };
+
+                container.innerHTML = `
+                    <div class="form-group-modal"><label>ID</label><input type="number" id="hor_id" value="${item.id}" required></div>
+                    <div class="form-group-modal"><label>Día / Franja Horaria</label><input type="text" id="hor_nombre" value="${item.nombre}" placeholder="Ej: Lunes - 08:00 a 10:00" required></div>
+                `;
+            }
+        }
+
+        function guardarRegistroModal(event) {
+            event.preventDefault();
+            const tipo = document.getElementById('modalTipo').value;
+            const index = parseInt(document.getElementById('modalIndex').value);
+
+            if (tipo === 'maestro') {
+                const registro = {
+                    id: document.getElementById('m_id').value,
+                    nombre: document.getElementById('m_nombre').value.trim(),
+                    apellido: document.getElementById('m_apellido').value.trim(),
+                    dni: document.getElementById('m_dni').value.trim(),
+                    celular: document.getElementById('m_celular').value.trim(),
+                    materia: document.getElementById('m_materia').value.trim(),
+                    estado: index === -1 ? 'Activo' : dbMaestros[index].estado
+                };
+                if (index === -1) dbMaestros.push(registro); else dbMaestros[index] = registro;
+            } else if (tipo === 'materia') {
+                const registro = {
+                    id: document.getElementById('mat_id').value,
+                    nombre: document.getElementById('mat_nombre').value.trim(),
+                    estado: index === -1 ? 'Activo' : dbMaterias[index].estado
+                };
+                if (index === -1) dbMaterias.push(registro); else dbMaterias[index] = registro;
+            } else if (tipo === 'horario') {
+                const registro = {
+                    id: document.getElementById('hor_id').value,
+                    nombre: document.getElementById('hor_nombre').value.trim(),
+                    estado: index === -1 ? 'Activo' : dbHorarios[index].estado
+                };
+                if (index === -1) dbHorarios.push(registro); else dbHorarios[index] = registro;
+            }
+
+            cerrarModal();
+            renderizarTablas();
+        }
+
+        function verRegistro(tipo, index) {
+            const contenido = document.getElementById('verContenido');
+            if (tipo === 'maestro') {
+                const m = dbMaestros[index];
+                contenido.innerHTML = `
+                    <p><strong>ID:</strong> #${m.id}</p>
+                    <p><strong>Nombre:</strong> ${m.nombre}</p>
+                    <p><strong>Apellido:</strong> ${m.apellido}</p>
+                    <p><strong>DNI:</strong> ${m.dni}</p>
+                    <p><strong>Celular:</strong> ${m.celular}</p>
+                    <p><strong>Materia:</strong> ${m.materia}</p>
+                    <p><strong>Estado:</strong> ${m.estado}</p>
+                `;
+            } else if (tipo === 'materia') {
+                const mat = dbMaterias[index];
+                contenido.innerHTML = `
+                    <p><strong>ID:</strong> #${mat.id}</p>
+                    <p><strong>Nombre de la Materia:</strong> ${mat.nombre}</p>
+                    <p><strong>Estado:</strong> ${mat.estado}</p>
+                `;
+            } else if (tipo === 'horario') {
+                const hor = dbHorarios[index];
+                contenido.innerHTML = `
+                    <p><strong>ID:</strong> #${hor.id}</p>
+                    <p><strong>Día / Franja Horaria:</strong> ${hor.nombre}</p>
+                    <p><strong>Estado:</strong> ${hor.estado}</p>
+                `;
+            }
+            document.getElementById('modalVer').style.display = 'flex';
+        }
+
+        function toggleEstado(tipo, index) {
+            if (tipo === 'maestro') {
+                dbMaestros[index].estado = dbMaestros[index].estado === 'Activo' ? 'Inactivo' : 'Activo';
+            } else if (tipo === 'materia') {
+                dbMaterias[index].estado = dbMaterias[index].estado === 'Activo' ? 'Inactivo' : 'Activo';
+            } else if (tipo === 'horario') {
+                dbHorarios[index].estado = dbHorarios[index].estado === 'Activo' ? 'Inactivo' : 'Activo';
+            }
+            renderizarTablas();
+        }
+
+        function cerrarModal() {
+            document.getElementById('modalForm').style.display = 'none';
+        }
+
+        function cerrarVer() {
+            document.getElementById('modalVer').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
