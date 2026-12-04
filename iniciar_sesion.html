@@ -123,6 +123,10 @@
 
                     destino = '/Preceptor/interfaz_menu.html';
 
+                } else if (perfil.rol === 'admin') {
+
+                    destino = '/admin/interfaz_menu.html'; // Cambia esta ruta por la de tu interfaz admin
+
                 } else {
 
                     throw new Error('Tu cuenta no tiene un rol válido asignado.');
